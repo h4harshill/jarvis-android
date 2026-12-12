@@ -36,8 +36,8 @@ fun PassSection(assistant: AssistantViewModel) {
                 "Ad-free pass",
                 message ?: pass.status.ifEmpty {
                     "${Branding.ASSISTANT_NAME} shows an occasional small ad on its Activity page and, at most twice a day, a " +
-                        "full-screen ad after a conversation ends on its screen. Never while it listens or works, and never in " +
-                        "hands-free mode. Every accessibility feature is free. " +
+                        "full-screen ad after a conversation ends on its screen. Never while it listens or works, and never " +
+                        "during voice control. Every accessibility feature is free. " +
                         if (app.shilex.android.BuildConfig.PLAY_BILLING) {
                             "The pass removes ads for 12 months" + (pass.price?.let { " for $it" } ?: "") +
                                 ", paid once; it never renews or charges by itself."
@@ -63,7 +63,7 @@ fun PassSection(assistant: AssistantViewModel) {
         var consent by remember { mutableStateOf(assistant.analyticsConsent) }
         SwitchRow(
             "Share anonymous usage counts",
-            "Off until you turn it on. Sends to Google Analytics for Firebase only which kind of command ran (e.g. \"Back\"), " +
+            (if (consent == true) "On. " else "Off until you turn it on. ") + "Sends to Google Analytics for Firebase only which kind of command ran (e.g. \"Back\"), " +
                 "whether it worked and roughly how long it took, plus app opens and verified pass purchases. Never your voice, " +
                 "words, contacts, messages, screen contents or keys.",
             consent == true,

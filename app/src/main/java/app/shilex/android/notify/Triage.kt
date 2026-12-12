@@ -22,7 +22,8 @@ data class Seen(
 object Triage {
     enum class Kind { Needs, Mail, Code, Suspicious, Quiet }
 
-    data class Item(val kind: Kind, val line: String)
+    /** [id] is the same one-way id the briefing uses ([Briefing.id]), so both share what was already told. */
+    data class Item(val kind: Kind, val line: String, val id: String = "")
 
     private val CHAT_APPS = setOf(
         "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.google.android.apps.messaging",
@@ -48,7 +49,9 @@ object Triage {
         .filter { it.packageName != ownPackage && it.packageName !in IGNORED_PACKAGES && it.category !in IGNORED_CATEGORIES }
         .filter { it.title.isNotBlank() || it.text.isNotBlank() }
         .distinctBy { Triple(it.packageName, it.title, it.text) }
-        .map(::classify)
+        .map { classify(it).copy(id = idOf(it)) }
+
+    fun idOf(n: Seen): String = Briefing.id(n.packageName, n.title, Briefing.Msg(n.title, n.text, 0L))
 
     fun classify(n: Seen): Item {
         val who = n.title.ifBlank { n.app }
@@ -87,6 +90,7 @@ object Triage {
     private fun unknownSender(n: Seen) = PHONE_NUMBER.matches(n.title.trim()) || n.title.isBlank()
 
     private fun short(text: String): String {
+        if (Briefing.hiddenPreview(text)) return "(preview hidden, contents unknown)"
         val flat = text.replace(Regex("\\s+"), " ").trim()
         return if (flat.length <= MAX_TEXT) flat else flat.take(MAX_TEXT - 1) + "…"
     }

@@ -113,7 +113,7 @@ object ActionGate {
         Reason.Risky -> when (decision.risk) {
             ControlRules.Risk.Destructive -> "That button deletes or removes something."
             else -> "That button sends, calls, books or shares something."
-        } + " A trusted person needs to tap Allow on the screen. Say \"Hey Jarvis, cancel\" to stop."
+        } + " A trusted person needs to tap Allow on the screen. Say \"cancel\" to stop."
     }
 
     /** An ad's own marking: "Sponsored", "Ad · 0:15", "Visit advertiser", "Why this ad", "विज्ञापन". */

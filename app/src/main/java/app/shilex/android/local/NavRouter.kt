@@ -31,8 +31,13 @@ object NavRouter {
         for (filler in listOf("please", "plz", "zara", "jara", "ji", "can you", "could you")) s = s.replace(" $filler ", " ")
         // A trailing "jarvis" (said again, or heard from the tail of the wake phrase) adds nothing.
         s = s.replace(Regex(" (hey )?jarvis $"), " ")
+        // Spellings recognisers use for the same Hindi words: "dabaao", "vapas", "neeche screen karo".
+        s = s.replace(Regex(" (dabaao|dabaaon|dabaye|dabaiye|dabaa do|dabao na) "), " dabao ")
+        s = s.replace(Regex(" (vapas|vaapas|waapas|wapis|vapis) "), " wapas ")
+        s = s.replace(Regex(" (paanch|paach|panch|paanc) "), " 5 ")
+        s = s.replace(Regex(" (neeche|niche|nichay|neechay|nichhe|neche|upar|oopar|uper|upper|ooper|uppar) (screen|skrin|scrin|scroll|skrol|scrol) "), " $1 scroll ")
         // "dabao" as the test phone's recogniser wrote it after a number ("panch dali ho").
-        s = s.replace(Regex(" (dali ho|daba ho|dabaa|dabau|daba o) $"), " dabao ")
+        s = s.replace(Regex(" (dali ho|daba ho|dabaa|dabau|daba o|dabi ho|dabbi ho|dabe ho|dabi o|daba ho|dab do) $"), " dabao ")
         // "Tap two" run together, as the test phone's recogniser wrote it.
         s = s.replace(Regex("^ (tattoo|tatoo|tattu|tap to|tap too|tap tu|talk to|top two|tap two) $"), " tap 2 ")
         // Indian-English recognisers write "tap" as these before a number ("death 3" = "tap 3").
@@ -63,7 +68,7 @@ object NavRouter {
         return (2..minOf(6, words.size)).any { n -> turnOff(words.takeLast(n).joinToString(" ")) }
     }
 
-    /** "stop listening", "sunna band karo", "mat suno": this turn ends; "Hey Jarvis" still works. */
+    /** "stop listening", "sunna band karo", "mat suno": this turn ends. */
     private fun stopListening(s: String): LocalCommand? =
         if (STOP_LISTENING.matches(s)) LocalCommand.StopListening else null
 

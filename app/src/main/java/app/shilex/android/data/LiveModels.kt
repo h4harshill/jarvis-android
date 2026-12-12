@@ -69,17 +69,19 @@ object LiveModels {
 
     /** Lists the key's models and saves the ranking. Also tells whether the key works at all. */
     fun refresh(http: OkHttpClient, key: String): Listed {
-        val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000")
-            .header("x-goog-api-key", key)
-            .build()
         val listed = try {
+            val request = Request.Builder()
+                .url("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000")
+                .header("x-goog-api-key", key) // throws on a character no HTTP header may carry
+                .build()
             http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return Listed.Http(response.code)
                 Listed.Ok(rank(response.body?.string().orEmpty()))
             }
         } catch (e: IOException) {
             return Listed.Offline
+        } catch (e: IllegalArgumentException) {
+            return Listed.Http(400) // a character no HTTP header may carry: not a real key
         }
         prefs?.edit()?.putString(KEY_RANKED, listed.models.joinToString(","))?.putLong(KEY_AT, System.currentTimeMillis())?.apply()
         Diag.i("model: ${listed.models.size} live models; using ${current()}")

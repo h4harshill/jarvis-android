@@ -25,7 +25,11 @@ class ReplyVoice(private val context: Context, private val main: Handler, privat
         if (tts != null) return
         tts = TextToSpeech(context) { status ->
             ready = status == TextToSpeech.SUCCESS
-            tts?.language = Locale("en", "IN")
+            // Some phones have no English (India) voice; speaking then stays silent. Fall back.
+            val usable = listOf(Locale("en", "IN"), Locale.US, Locale.getDefault()).firstOrNull { locale ->
+                (tts?.setLanguage(locale) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
+            }
+            if (usable == null) Diag.w("local: the phone's voice has no usable language")
             tts?.setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
             )

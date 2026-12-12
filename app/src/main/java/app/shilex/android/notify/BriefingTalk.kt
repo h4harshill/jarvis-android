@@ -24,7 +24,8 @@ object BriefingTalk {
     }
 
     private val BRIEF = Regex(
-        "^(summari[sz]e (my )?notifications|read (my )?notifications|what are my notifications|any (new )?notifications|" +
+        "^(what did i miss|what have i missed|did i miss anything|anything i missed|kya miss hua|maine kya miss kiya|kuch miss hua|" +
+            "summari[sz]e (my )?notifications|read (my )?notifications|what are my notifications|any (new )?notifications|" +
             "(sirf |only )?new notifications( batao)?|notifications batao|kya important aaya hai|kya aaya hai|kya naya aaya hai|" +
             "sirf new notifications batao|naye notifications batao)$",
     )

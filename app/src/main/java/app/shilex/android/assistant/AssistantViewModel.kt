@@ -11,12 +11,7 @@ import app.shilex.android.local.LocalPhase
 import app.shilex.android.local.LocalTurn
 import app.shilex.android.task.Task
 import app.shilex.android.task.TaskTracker
-import app.shilex.android.wake.VoiceProfile
-import app.shilex.android.wake.VoiceSetup
-import app.shilex.android.wake.WakeWordModel
-import app.shilex.android.wake.WakeEngine
 import app.shilex.android.data.UsageStats
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.getValue
@@ -35,16 +30,6 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
 
     val localPhase: StateFlow<LocalPhase> = local.phase
 
-    private val _wakeWord = MutableStateFlow(settings.wakeWord || settings.handsFree)
-
-    /** The wake-word setting, live (Settings screen or the notification's Turn off). */
-    val wakeWord: StateFlow<Boolean> = _wakeWord.asStateFlow()
-    // Android holds preference listeners weakly, so keep this one referenced.
-    private val watcher = settings.watch { _wakeWord.value = settings.wakeWord || settings.handsFree }
-
-    override fun onCleared() {
-        settings.unwatch(watcher)
-    }
     val activity: StateFlow<List<ActivityLog.Entry>> = ActivityLog.entries
 
     /** Home's quick actions: run on the phone at once; returns the reply to show. */
@@ -54,9 +39,8 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
 
     private val habits get() = Habits.get(getApplication())
 
-    var learning: Boolean
+    val learning: Boolean
         get() = settings.learning
-        set(value) { settings.learning = value }
 
     /** Home's quick actions: the user's most used phone commands, once there are some. */
     fun favourites(): List<LocalCommand> = if (settings.learning) habits.top(4) else emptyList()
@@ -84,17 +68,8 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
         get() = settings.replyLanguage
         set(value) { settings.replyLanguage = value }
 
-    var localCommands: Boolean
-        get() = settings.localCommands
-        set(value) { settings.localCommands = value }
 
-    var talkOver: Boolean
-        get() = settings.talkOver
-        set(value) { settings.talkOver = value }
 
-    var waveToStop: Boolean
-        get() = settings.waveToStop
-        set(value) { settings.waveToStop = value }
 
     var networkSpeech: Boolean
         get() = settings.networkSpeech
@@ -126,60 +101,10 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
 
     fun micUnavailable() = session.micUnavailable()
 
-    /** Every build has a wake engine (offline Vosk); debug builds may also have openWakeWord. */
-    val wakeWordAvailable: Boolean = WakeEngine.available(app)
-
-    /** Voice samples tune openWakeWord only. */
-    val voiceSamplesAvailable: Boolean = WakeWordModel.available(app)
-
-    var handsFree: Boolean
-        get() = settings.handsFree
-        set(value) {
-            settings.handsFree = value
-            UsageStats.handsFree(getApplication(), value)
-            VoiceService.start(getApplication())
-        }
-
     var analyticsConsent: Boolean?
         get() = settings.analyticsConsent
         set(value) {
             settings.analyticsConsent = value
             UsageStats.applyConsent(getApplication())
         }
-
-    val wakeWordOn: Boolean get() = Settings(getApplication()).wakeWord
-
-    val voiceSaved: Boolean get() = VoiceProfile.exists(getApplication())
-
-    /** Voice setup: one sample. Pauses the wake listener and any conversation meanwhile. */
-    suspend fun recordVoiceSample(speakNow: () -> Unit): VoiceSetup.Sample {
-        session.stop("voice setup")
-        VoiceService.voiceSetup(true)
-        delay(MIC_HANDOVER_MS) // let the other mic users close first
-        return try {
-            VoiceSetup.record(getApplication(), speakNow)
-        } finally {
-            VoiceService.voiceSetup(false)
-        }
-    }
-
-    fun saveVoice(windows: List<FloatArray>) {
-        VoiceProfile.save(getApplication(), VoiceProfile.create(windows))
-        VoiceService.voiceSetup(false) // restarts the listener with the new profile
-    }
-
-    fun forgetVoice() {
-        VoiceProfile.forget(getApplication())
-        VoiceService.voiceSetup(false)
-    }
-
-    /** Call while the screen is visible: turning it on starts the listening service. */
-    fun setWakeWord(on: Boolean) {
-        Settings(getApplication()).wakeWord = on
-        VoiceService.start(getApplication())
-    }
-
-    private companion object {
-        const val MIC_HANDOVER_MS = 400L
-    }
 }

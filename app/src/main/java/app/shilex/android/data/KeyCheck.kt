@@ -26,3 +26,19 @@ suspend fun checkGeminiKey(http: OkHttpClient, key: String): KeyCheckResult =
             LiveModels.Listed.Offline -> KeyCheckResult.Problem("No connection to Gemini. Check the internet and try again.")
         }
     }
+
+/**
+ * The key as pasted, cleaned: spaces, line breaks and invisible characters (zero-width spaces
+ * from copying in a browser or chat app) are removed, and a key inside longer pasted text is
+ * picked out. Null when what is left can't be a key (non-ASCII letters). Pure, so it is unit-tested.
+ */
+fun cleanGeminiKey(pasted: String): String? {
+    KEY_SHAPE.find(pasted)?.let { return it.value }
+    val cleaned = pasted.filterNot { it.isWhitespace() || it.isISOControl() || it in INVISIBLE }
+    if (cleaned.isEmpty()) return ""
+    return cleaned.takeIf { key -> key.all { it in '!'..'~' } }
+}
+
+private val KEY_SHAPE = Regex("AIza[0-9A-Za-z_\\-]{35}(?![0-9A-Za-z_\\-])")
+private val INVISIBLE = setOf('\u200B', '\u200C', '\u200D', '\u2060', '\uFEFF', '\u00A0', '\u00AD')
+

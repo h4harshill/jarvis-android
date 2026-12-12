@@ -46,7 +46,6 @@ fun ShilexApp(assistant: AssistantViewModel) {
     val state by assistant.state.collectAsStateWithLifecycle()
     val localPhase by assistant.localPhase.collectAsStateWithLifecycle()
     val activity by assistant.activity.collectAsStateWithLifecycle()
-    val wakeWord by assistant.wakeWord.collectAsStateWithLifecycle()
     val level by assistant.level.collectAsStateWithLifecycle()
     val task by assistant.task.collectAsStateWithLifecycle()
     var onboarded by rememberSaveable { mutableStateOf(assistant.onboarded) }
@@ -54,7 +53,7 @@ fun ShilexApp(assistant: AssistantViewModel) {
 
     ShilexTheme {
         Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
-            Content(assistant, state, localPhase, level, task, activity, wakeWord, onboarded, { onboarded = true }, tab) { tab = it }
+            Content(assistant, state, localPhase, level, task, activity, onboarded, { onboarded = true }, tab) { tab = it }
         }
     }
 }
@@ -67,7 +66,6 @@ private fun Content(
     level: Float,
     task: Task?,
     activity: List<ActivityLog.Entry>,
-    wakeWord: Boolean,
     onboarded: Boolean,
     onOnboarded: () -> Unit,
     tab: Int,
@@ -108,7 +106,6 @@ private fun Content(
                     level = level,
                     task = task,
                     activity = activity,
-                    wakeOn = assistant.wakeWordAvailable && wakeWord,
                     onStart = assistant::start,
                     onStop = assistant::stop,
                     onInterrupt = assistant::interrupt,

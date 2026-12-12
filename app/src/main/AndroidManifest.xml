@@ -20,8 +20,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Background listening: a foreground service with a visible notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- The floating orb over other apps; off until the user turns it on in Settings. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- Apps JARVIS hands work to (Android 11+ hides other apps unless listed). -->
@@ -94,20 +92,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- Wake phrase on a locked phone: lights the screen and shows Android's own unlock prompt. -->
-        <activity
-            android:name=".ui.PracticeActivity"
-            android:exported="false"
-            android:label="Practice voice control" />
-        <activity
-            android:name=".control.UnlockActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".control.ControlService"
             android:exported="false"

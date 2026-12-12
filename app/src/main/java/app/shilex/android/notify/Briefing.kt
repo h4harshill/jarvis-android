@@ -101,10 +101,10 @@ object Briefing {
         val spoken = when {
             sensitive -> "$app: $n ${if (CODE.containsMatchIn(units.joinToString(" ") { it.text })) "security code" else "private alert"}${s(n)}, not read aloud."
             hidden -> "You have ${if (n == 1) "a new" else "$n new"} $app notification${s(n)}; the preview is hidden."
-            n == 1 -> "$app, ${line(units[0], conversation)}"
-            else -> "$app, $where: $n new messages. Latest: ${line(units.last(), conversation)}"
+            n == 1 -> "$app, ${line(units[0], conversation)} ${nextStep(pkg, units)}"
+            else -> "$app, $where: $n new messages. Latest: ${line(units.last(), conversation)} ${nextStep(pkg, units)}"
         }
-        val full = if (sensitive || hidden) spoken else "$app, $where: " + units.joinToString(" Then ") { line(it, conversation) }
+        val full = if (sensitive || hidden) spoken else "$app, $where: " + units.joinToString(" Then ") { line(it, conversation) } + " " + nextStep(pkg, units)
         return Item(app, pkg, conversation, units, spoken, full)
     }
 
@@ -115,12 +115,35 @@ object Briefing {
         return if (conversation.isNotBlank() && who != conversation) "$who said: $text" else "$who: $text"
     }
 
+    /**
+     * One possible next step, chosen from the kind of notification only. It is a suggestion to the
+     * user: nothing here ever acts, and a reply still goes through the confirmation flow.
+     */
+    fun nextStep(pkg: String, units: List<Unit>): String {
+        val text = units.joinToString(" ") { it.text }.lowercase()
+        return when {
+            pkg in CALLS || "missed call" in text -> "You could call back."
+            ASKS.containsMatchIn(text) -> "You could reply."
+            pkg in CHATS -> "You could reply if needed."
+            pkg in MAIL -> "You could read it when you're free."
+            else -> "No action seems needed."
+        }
+    }
+
     fun hiddenPreview(text: String): Boolean = text.isBlank() || HIDDEN.matches(text.trim())
 
     private fun sensitive(pkg: String, units: List<Unit>): Boolean =
         pkg in BANKS || units.any { CODE.containsMatchIn(it.text) || MONEY.containsMatchIn(it.text) }
 
     private fun s(n: Int) = if (n == 1) "" else "s"
+
+    private val ASKS = Regex("\\?|\\b(please|confirm|can you|could you|let me know|reply|call me|kya|kab|batao|bata|bolo|kaha|kaise)\\b")
+    private val CALLS = setOf("com.android.phone", "com.google.android.dialer", "com.samsung.android.dialer", "com.android.server.telecom")
+    private val CHATS = setOf(
+        "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.google.android.apps.messaging",
+        "com.samsung.android.messaging", "com.instagram.android", "com.facebook.orca", "com.Slack",
+    )
+    private val MAIL = setOf("com.google.android.gm", "com.microsoft.office.outlook", "com.samsung.android.email.provider")
 
     const val NOTHING_NEW = "Kuch naya nahi aaya."
     const val MAX_ITEMS = 3

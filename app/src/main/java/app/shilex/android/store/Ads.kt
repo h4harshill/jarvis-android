@@ -85,7 +85,14 @@ object Ads {
     }
 
     private fun start(context: Context) {
-        if (started.compareAndSet(false, true)) Thread { runCatching { MobileAds.initialize(context.applicationContext) } }.start()
+        if (!started.compareAndSet(false, true)) return
+        val testDevices = BuildConfig.ADMOB_TEST_DEVICES.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        if (testDevices.isNotEmpty()) {
+            MobileAds.setRequestConfiguration(
+                com.google.android.gms.ads.RequestConfiguration.Builder().setTestDeviceIds(testDevices).build(),
+            )
+        }
+        Thread { runCatching { MobileAds.initialize(context.applicationContext) } }.start()
     }
 
     /**
@@ -130,6 +137,7 @@ object Ads {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     loading = false
                     interstitial = ad
+                    Diag.i("ads: full-screen ad ready")
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
@@ -169,6 +177,7 @@ object Ads {
                 setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, width))
                 adListener = object : AdListener() {
                     override fun onAdFailedToLoad(error: LoadAdError) = Diag.i("ads: no ad (${error.code})")
+                    override fun onAdLoaded() = Diag.i("ads: banner loaded")
                 }
                 loadAd(AdRequest.Builder().build())
             }

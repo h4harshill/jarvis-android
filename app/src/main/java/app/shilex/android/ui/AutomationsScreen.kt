@@ -26,8 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.shilex.android.memory.MemoryRules
 import app.shilex.android.memory.MemoryStore
-import app.shilex.android.wake.WakePhrase
-import app.shilex.android.wake.WakeWordModel
 
 private class Command(val title: String, val examples: String)
 
@@ -72,7 +70,7 @@ fun AutomationsScreen() {
         Column(Modifier.padding(top = 12.dp)) {
             Text("Automations", style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Say \"${WakePhrase.PHRASE}\", then the command. English, Hindi and Hinglish.",
+                "Tap the mic, then say the command. English, Hindi and Hinglish.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Muted,
                 modifier = Modifier.padding(top = 4.dp),

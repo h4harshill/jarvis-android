@@ -18,9 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import app.shilex.android.assistant.AssistantViewModel
-import app.shilex.android.assistant.VoiceService
 import app.shilex.android.assistant.VoiceSession
-import app.shilex.android.orb.FloatingOrb
 import app.shilex.android.ui.ShilexApp
 
 class MainActivity : ComponentActivity() {
@@ -44,7 +42,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * A conversation or command that ends while this screen is in front is a natural break for
-     * a full-screen ad ([app.shilex.android.store.Ads.naturalBreak] decides; never hands-free).
+     * a full-screen ad ([app.shilex.android.store.Ads.naturalBreak] decides; never during voice control).
      */
     private fun watchForBreaks() {
         val local = app.shilex.android.local.LocalTurn.get(this).phase
@@ -59,9 +57,8 @@ class MainActivity : ComponentActivity() {
                         runCatching {
                             app.shilex.android.store.Ads.naturalBreak(
                                 this@MainActivity,
-                                // Never during hands-free use or a voice-control session (an ad needs a tap to close).
-                                handsFree = app.shilex.android.data.Settings(this@MainActivity).handsFree ||
-                                    app.shilex.android.control.ControlSession.active.value,
+                                // Never during a voice-control session (an ad needs a tap to close).
+                                handsFree = app.shilex.android.control.ControlSession.active.value,
                                 adFree = app.shilex.android.store.Store.state.value.adFree,
                             )
                         }
@@ -84,18 +81,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         VoiceSession.get(this).screenVisible = true
-        FloatingOrb.appVisible = true
-        FloatingOrb.sync(this)
-        // After a reboot or a kill, the wake-word listener comes back when the app is opened.
-        if (VoiceService.wakeWordWanted(this)) VoiceService.start(this)
     }
 
     // Leaving the screen no longer stops listening: VoiceService keeps the session going.
     override fun onStop() {
         super.onStop()
         VoiceSession.get(this).screenVisible = false
-        FloatingOrb.appVisible = false
-        FloatingOrb.sync(this)
     }
 
     /**

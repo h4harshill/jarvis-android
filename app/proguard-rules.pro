@@ -7,8 +7,6 @@
 -keep class org.vosk.** { *; }
 -dontwarn java.awt.**
 
-# ONNX Runtime (wake word) calls back into its Java classes from native code.
--keep class ai.onnxruntime.** { *; }
 
 # Our SpeexDSP echo canceller: the JNI functions are named after this class and its methods.
 -keep class app.shilex.android.audio.EchoCanceller { *; }

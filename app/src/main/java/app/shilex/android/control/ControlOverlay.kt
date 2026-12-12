@@ -25,8 +25,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * JARVIS's own on-screen controls while it uses the phone: a "using your phone · Stop"
- * strip, and the Allow / Cancel card for risky taps. Only a real finger can press them;
+ * JARVIS's own on-screen controls while it uses the phone: the listening sign and the
+ * Allow / Cancel card for risky taps. Only a real finger can press them;
  * ui_click never touches JARVIS's own windows.
  */
 class ControlOverlay(private val service: AccessibilityService) {
@@ -43,41 +43,47 @@ class ControlOverlay(private val service: AccessibilityService) {
     /** Set by the Stop button; cleared when a new voice session starts. */
     @Volatile var stopped = false
 
-    /** Shows the strip for a few seconds after each action. */
-    fun showActive() = main.post {
-        if (strip == null) {
-            strip = row(
-                text("${Branding.ASSISTANT_NAME} is using your phone", 14f),
-                button("Stop") {
-                    stopped = true
-                    Diag.i("control: stopped by the user")
-                    remove(strip).also { strip = null }
-                },
-            ).also { add(it, Gravity.TOP) }
-        }
-        main.removeCallbacks(hideStrip)
-        main.postDelayed(hideStrip, STRIP_MS)
-    }
+    /**
+     * The "JARVIS is using your phone · Stop" strip was removed at the user's request. Saying
+     * "stop" or the notification's Stop still ends a session; risky taps still need the Allow card.
+     */
+    fun showActive() = Unit
 
     private var listening: View? = null
 
     /**
-     * The hands-free listening indicator: a bright pill at the top while JARVIS hears a command.
-     * Touches pass through it; it is not part of any numbered target list.
+     * The hands-free listening sign while JARVIS hears a command, as chosen in Settings: a small
+     * dark chip at the top (default), the big yellow pill, or nothing. Touches pass through it;
+     * it is not part of any numbered target list.
      */
     fun showListening(on: Boolean, text: String = "Listening… say a command") = main.post {
         remove(listening)
         listening = null
         if (!on) return@post
+        val sign = app.shilex.android.data.Settings(service).listeningSign
+        if (sign == app.shilex.android.data.Settings.SIGN_OFF) return@post
+        val big = sign == app.shilex.android.data.Settings.SIGN_BIG
         listening = TextView(service).apply {
-            this.text = "\uD83C\uDFA4  $text"
-            textSize = 18f
-            setTextColor(Color.BLACK)
-            setPadding(PAD, PAD / 2, PAD, PAD / 2)
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(255, 214, 0))
-                cornerRadius = 60f
-                setStroke(4, Color.BLACK)
+            if (big) {
+                this.text = "\uD83C\uDFA4  $text"
+                textSize = 18f
+                setTextColor(Color.BLACK)
+                setPadding(PAD, PAD / 2, PAD, PAD / 2)
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(255, 214, 0))
+                    cornerRadius = 60f
+                    setStroke(4, Color.BLACK)
+                }
+            } else {
+                this.text = "\uD83C\uDFA4 Listening"
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                setPadding(PAD / 2, PAD / 5, PAD / 2, PAD / 5)
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(200, 16, 22, 30))
+                    cornerRadius = 60f
+                    setStroke(2, Color.rgb(56, 214, 245))
+                }
             }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }.also { pill ->
@@ -90,7 +96,7 @@ class ControlOverlay(private val service: AccessibilityService) {
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                y = 120
+                y = if (big) 120 else 60
             }
             runCatching { windows.addView(pill, params) }.onFailure { Diag.w("control: listening pill failed") }
         }

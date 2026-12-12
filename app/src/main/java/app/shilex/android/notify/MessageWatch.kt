@@ -42,7 +42,12 @@ object MessageWatch {
         if (!watching || n.packageName == context.packageName) return
         val audio = context.getSystemService(AudioManager::class.java)
         val silent = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
+        // Already read out by a briefing or "what did I miss?", or already announced: not again.
+        val briefed = Briefed.get(context)
+        val id = Triage.idOf(n)
+        if (briefed.told(id)) return
         val line = rules.decide(n, System.currentTimeMillis(), silent, VoiceSession.get(context).active) ?: return
+        briefed.announced(id)
         Diag.i("watch: speaking up")
         main.post { say(context.applicationContext, line) }
     }
@@ -58,7 +63,7 @@ object MessageWatch {
                 Diag.w("watch: no voice")
                 return@TextToSpeech
             }
-            voice.language = Locale("en", "IN")
+            listOf(Locale("en", "IN"), Locale.US, Locale.getDefault()).firstOrNull { voice.setLanguage(it) >= TextToSpeech.LANG_AVAILABLE }
             voice.setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
             )

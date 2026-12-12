@@ -9,18 +9,20 @@ API key**: no account, no subscription, no other AI app needed.
 
 ## What it can do
 
-- **Talk:** tap the floating orb over any app (or open JARVIS) and speak; double-tap to type.
-  Interrupt it any time by talking over it or waving a hand over the phone.
-- **Your messages:** "What did I miss?" (people first, codes hidden, scam links flagged),
-  "keep an eye on my messages" (it says only *who* messaged, never *what*), and hands-free
-  replies: it reads your reply back and sends only after **you** say "yes" / "haan".
+- **Talk:** tap the mic in JARVIS (or use it as your phone's assistant) and speak, or type.
+  It keeps listening for your next command for as long as you choose (15 s to "until I say
+  stop"); say "stop" or "stop listening" to end.
+- **Your messages:** "What did I miss?" says who wrote, what it says and a possible next step
+  (codes hidden, scam links flagged); "keep an eye on my messages" says who messages as it
+  happens, never repeating what it already told you. Replies: it reads your reply back and
+  sends only after **you** say "yes" / "haan".
 - **Calls, WhatsApp, SMS, email:** opens the right app with everything filled in; you tap
   Send or Call.
 - **Calendar:** "what's on today?", "add a meeting tomorrow at 4" (you tap Save).
-- **Memory and routines:** "remember I parked on level 2", "good morning" (time, weather,
-  messages, calendar), or make your own routine by voice.
+- **Memory:** "remember I parked on level 2", then ask for it later.
 - **Use any app** (with Phone control on): reads the screen, taps, types and scrolls; can tap
-  image-only buttons by looking at the screen.
+  image-only buttons by looking at the screen. By voice: "show numbers", "tap 5", "scroll down",
+  "go back", also in Hindi ("नंबर दिखाओ", "पाँच दबाओ", "नीचे स्क्रीन करो", "वापस जाओ").
 - **Phone basics:** alarms, timers, reminders, music, volume, flashlight, weather, web search.
 
 ## Safety rules (in code, not just in the AI's instructions)
@@ -53,10 +55,6 @@ Requirements: JDK 17 and the Android SDK (platform 35, NDK 27.0.12077973, CMake 
 The first build downloads the offline speech model (Vosk, Apache-2.0) and checks it against a
 pinned SHA-256. Release builds are signed with a key passed in through the `SHILEX_KEYSTORE`
 and `SHILEX_KEYSTORE_PASSWORD` environment variables; without them the release APK is unsigned.
-
-The "Hey Jarvis" wake word is **not included**: the only available model is licensed for
-non-commercial use. Without it the app simply hides the wake word; see
-[app/src/debug/assets/wake/README.md](app/src/debug/assets/wake/README.md).
 
 ## Licence
 

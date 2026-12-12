@@ -28,38 +28,13 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("half_duplex", true)
         set(value) = prefs.edit().putBoolean("half_duplex", value).apply()
 
-    /** Talk over a reply on the loudspeaker (audio/TalkOver, with the echo canceller). */
-    var talkOver: Boolean
-        get() = prefs.getBoolean("talk_over", true)
-        set(value) = prefs.edit().putBoolean("talk_over", value).apply()
-
-    /** Wave over the proximity sensor to cut a reply off (audio/WaveStop). */
-    var waveToStop: Boolean
-        get() = prefs.getBoolean("wave_to_stop", true)
-        set(value) = prefs.edit().putBoolean("wave_to_stop", value).apply()
-
-    /** Listen on the phone for the wake phrase between sessions (debug builds only for now). */
-    var wakeWord: Boolean
-        get() = prefs.getBoolean("wake_word", false)
-        set(value) = prefs.edit().putBoolean("wake_word", value).apply()
-
-    /**
-     * Hands-free mode (opt-in): the wake word stays on in every app, phone navigation by voice
-     * ("show numbers", "go back") runs on the phone, and listening comes back after each command.
-     */
-    var handsFree: Boolean
-        get() = prefs.getBoolean("hands_free", false)
-        set(value) = prefs.edit().putBoolean("hands_free", value).apply()
-
     /** Usage statistics: null = not asked yet (off), then the user's answer. Never content. */
     var analyticsConsent: Boolean?
         get() = if (prefs.contains("analytics_consent")) prefs.getBoolean("analytics_consent", false) else null
         set(value) = prefs.edit().apply { if (value == null) remove("analytics_consent") else putBoolean("analytics_consent", value) }.apply()
 
-    /** After the wake word, simple commands run on the phone (no Gemini) when it can hear them. */
-    var localCommands: Boolean
-        get() = prefs.getBoolean("local_commands", true)
-        set(value) = prefs.edit().putBoolean("local_commands", value).apply()
+    /** Simple commands always run on the phone first; an old "off" saved by earlier versions is ignored. */
+    val localCommands: Boolean get() = true
 
     /**
      * Let local commands use the phone's network speech service when it has no on-device one.
@@ -69,7 +44,6 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("network_speech", false)
         set(value) = prefs.edit().putBoolean("network_speech", value).apply()
 
-    /** Learn on the phone how this user uses JARVIS (learn/Habits). */
     /** Opt-in spoken notification briefings ([app.shilex.android.notify.Briefer]). */
     var briefingOn: Boolean
         get() = prefs.getBoolean("briefing_on", false)
@@ -85,48 +59,36 @@ class Settings(context: Context) {
         get() = prefs.getStringSet("briefing_priority", emptySet()).orEmpty().toSet()
         set(value) = prefs.edit().putStringSet("briefing_priority", value).apply()
 
-    /** Opt-in "Learn my routines": count the user's own successful commands to offer routines. */
-    var routinesLearning: Boolean
-        get() = prefs.getBoolean("routines_learning", false)
-        set(value) = prefs.edit().putBoolean("routines_learning", value).apply()
+    /**
+     * Routine learning and use were removed: always off, whatever an earlier version saved
+     * ("routines_learning", "routines_on"). Saved routines and phrases stay on disk, unused.
+     */
+    val routinesLearning: Boolean get() = false
+    val routinesOn: Boolean get() = false
 
-    /** Approved routines and taught phrases are used (they stay saved when off). */
-    var routinesOn: Boolean
-        get() = prefs.getBoolean("routines_on", true)
-        set(value) = prefs.edit().putBoolean("routines_on", value).apply()
-
-    /** Seconds JARVIS waits for the next command after "Hey Jarvis" (0 = until told to stop). */
+    /** Seconds JARVIS waits for the next command after one is done (0 = until told to stop). */
     var listenSeconds: Int
         get() = prefs.getInt("listen_seconds", app.shilex.android.local.ListenWindow.DEFAULT_SECONDS)
         set(value) = prefs.edit().putInt("listen_seconds", value).apply()
 
-    /** "Hey Jarvis" works on a locked phone, for safe requests and confirmed calls ([LockedUse]). */
+    /** JARVIS works on a locked phone (opened from the assistant button), for safe requests and confirmed calls ([LockedUse]). */
     var lockScreenUse: Boolean
         get() = prefs.getBoolean("lock_screen_use", true)
         set(value) = prefs.edit().putBoolean("lock_screen_use", value).apply()
 
-    var learning: Boolean
-        get() = prefs.getBoolean("learning", true)
-        set(value) = prefs.edit().putBoolean("learning", value).apply()
+    /** Learning from use (learn/Habits) was removed: always off, whatever was saved; its data is kept. */
+    val learning: Boolean get() = false
 
     /** The first-run setup was finished (or skipped) once. */
     var onboarded: Boolean
         get() = prefs.getBoolean("onboarded", false)
         set(value) = prefs.edit().putBoolean("onboarded", value).apply()
 
-    /** The floating orb over other apps (needs "Display over other apps"). */
-    var floatingOrb: Boolean
-        get() = prefs.getBoolean("floating_orb", false)
-        set(value) = prefs.edit().putBoolean("floating_orb", value).apply()
 
-    /** Where the user last left the floating orb, in screen pixels; -1 = not moved yet. */
-    var orbX: Int
-        get() = prefs.getInt("orb_x", -1)
-        set(value) = prefs.edit().putInt("orb_x", value).apply()
-
-    var orbY: Int
-        get() = prefs.getInt("orb_y", -1)
-        set(value) = prefs.edit().putInt("orb_y", value).apply()
+    /** The on-screen sign while JARVIS listens for a command: "small", "big" or "off". */
+    var listeningSign: String
+        get() = prefs.getString("listening_sign", SIGN_SMALL) ?: SIGN_SMALL
+        set(value) = prefs.edit().putString("listening_sign", value).apply()
 
     /** The last city asked about; weather questions without a city use it. */
     var homeCity: String
@@ -145,5 +107,8 @@ class Settings(context: Context) {
 
     companion object {
         const val DEFAULT_MODEL = "gemini-3.1-flash-live-preview"
+        const val SIGN_SMALL = "small"
+        const val SIGN_BIG = "big"
+        const val SIGN_OFF = "off"
     }
 }

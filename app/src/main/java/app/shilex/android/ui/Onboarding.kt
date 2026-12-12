@@ -39,14 +39,12 @@ import androidx.core.content.ContextCompat
 import app.shilex.android.Branding
 import app.shilex.android.assistant.AssistantViewModel
 import app.shilex.android.assistant.Phase
-import app.shilex.android.wake.WakePhrase
-import app.shilex.android.wake.WakeWordModel
 
-private enum class Step { Welcome, Key, LocalCloud, Mic, Wake, Control, Done }
+private enum class Step { Welcome, Key, LocalCloud, Mic, Control, Done }
 
 /**
- * First run: welcome, the user's Gemini key (required), what runs where, the microphone,
- * the wake word and the optional phone control. Optional steps can be skipped.
+ * First run: welcome, the user's Gemini key (optional), what runs where, the microphone
+ * and the optional phone control. Optional steps can be skipped.
  */
 @Composable
 fun Onboarding(assistant: AssistantViewModel, hasKey: Boolean, onFinished: () -> Unit) {
@@ -80,7 +78,7 @@ fun Onboarding(assistant: AssistantViewModel, hasKey: Boolean, onFinished: () ->
                                     next()
                                 }
                             }, modifier = Modifier.fillMaxWidth()) {
-                                Text("Continue without a key (phone commands and hands-free only)")
+                                Text("Continue without a key (phone commands only)")
                             }
                         }
                     }
@@ -97,32 +95,13 @@ fun Onboarding(assistant: AssistantViewModel, hasKey: Boolean, onFinished: () ->
                         Primary("Continue", next)
                     }
                     Step.Mic -> MicStep(next)
-                    Step.Wake -> Page("Hands-free", "Say \"${WakePhrase.PHRASE}\" instead of touching the phone. It listens on the phone only; nothing is sent until you say it.") {
-                        if (assistant.wakeWordAvailable && micAllowed()) {
-                            var on by remember { mutableStateOf(assistant.wakeWordOn) }
-                            Section(null) {
-                                SwitchRow("Wake word", "Uses a little battery while it waits.", on) {
-                                    on = it
-                                    assistant.setWakeWord(it)
-                                }
-                                if (assistant.voiceSamplesAvailable) VoiceSetupRow(assistant.voiceSaved, assistant::recordVoiceSample, assistant::saveVoice, assistant::forgetVoice)
-                            }
-                        } else {
-                            Text(
-                                if (assistant.wakeWordAvailable) "Allow the microphone first (Settings → Permissions)." else "Not in this build yet.",
-                                color = Muted,
-                            )
-                        }
-                        Spacer(Modifier.height(24.dp))
-                        Primary("Continue", next)
-                    }
                     Step.Control -> Page("Phone control (optional)", "Lets ${Branding.ASSISTANT_NAME} read the screen and tap for you, e.g. press Play or fill in a message. You can turn it on later in Settings.") {
                         ControlCard(showWhenOn = true)
                         Spacer(Modifier.height(24.dp))
                         Primary("Continue", next)
                         TextButton(onClick = next, modifier = Modifier.fillMaxWidth()) { Text("Skip for now") }
                     }
-                    Step.Done -> Page("You're set", "Say \"${WakePhrase.PHRASE}\" or tap the mic. Settings has everything you chose here.") {
+                    Step.Done -> Page("You're set", "Tap the mic to talk. Settings has everything you chose here.") {
                         Spacer(Modifier.height(16.dp))
                         Primary("Start", onFinished)
                     }
@@ -137,7 +116,7 @@ private fun MicStep(next: () -> Unit) {
     var allowed by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
     val already = micAllowed()
-    Page("Microphone", "Needed to hear you. Audio for the wake word and local commands stays on the phone; Gemini hears you only during a conversation with it.") {
+    Page("Microphone", "Needed to hear you after you tap the mic. Audio for local commands stays on the phone; Gemini hears you only during a conversation with it.") {
         if (already || allowed) {
             Text("Microphone allowed.", color = Accent, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(16.dp))

@@ -26,11 +26,12 @@ class Briefer(private val context: Context) {
         val asks = texts.mapNotNull { BriefingTalk.match(it, inBriefing) }
         // "summarize my shall notifications" first, "shell" second: the guess naming a real app wins.
         val ask = asks.firstOrNull { it !is BriefingTalk.Ask.Brief || it.app == null || appPackage(it.app) != null } ?: asks.firstOrNull() ?: return null
-        if (!settings.briefingOn) return null // the older Gemini notification summary still answers
+        // Without access nothing can be known, so say so plainly rather than guess.
         if (!NotificationWatch.allowed(context)) {
-            return say("Notification access is off. A caregiver can turn it on in Settings, Notification briefing.")
+            return say("I can't see your notifications because notification access is off. Turn it on in Settings, Notification briefing.")
         }
-        if (settings.briefingApps.isEmpty()) return say("Choose which apps I may read in Settings, Notification briefing.")
+        // Read on the phone from the chosen apps; otherwise Gemini's notifications_check answers (same dedup).
+        if (!settings.briefingOn || settings.briefingApps.isEmpty()) return null
         return when (ask) {
             is BriefingTalk.Ask.Brief -> brief(ask.app)
             is BriefingTalk.Ask.ReadNumber -> items.getOrNull(ask.n - 1)?.let { Plan(listOf(it.full), listOf(it.units.map(Briefing.Unit::id))) }

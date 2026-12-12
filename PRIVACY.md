@@ -1,37 +1,36 @@
 # Privacy
 
-Last updated: 28 November 2026 (version 0.2.0, ads in both editions). This policy covers both editions of JARVIS:
+Last updated: 12 December 2026 (version 0.2.2: no wake word, floating orb or routine learning). This policy covers both editions of JARVIS:
 the **GitHub APK** and the **Google Play** build. Where they differ, it says so.
 
 ## In short
 
-- Hands-free listening, the wake word, voice navigation (back, home, scroll, numbers) and simple
-  phone commands run **on your phone**. Nothing is sent for them.
+- JARVIS listens only after you tap the mic; there is no wake word. Voice navigation (back,
+  home, scroll, numbers) and simple phone commands run **on your phone**. Nothing is sent for them.
 - When you ask something the phone can't handle, it goes to **Google Gemini with your own API
   key**. JARVIS works without a key; then nothing goes to Gemini at all.
 - **Usage statistics are off** until you turn them on. When on, they are a few counts sent to
   Google Analytics for Firebase, never what you say or what is on your screen.
 - Both editions show ads from Google AdMob: a small banner now and then on JARVIS's own Activity
   page and, at most twice a day, a full-screen ad after a conversation ends on JARVIS's screen.
-  Never in hands-free mode. The ad-free pass (Play build only) removes them.
+  Never while it is listening or over other apps. The ad-free pass (Play build only) removes them.
 
 ## What stays on your phone
 
 - Your Gemini API key (encrypted with an Android Keystore key; never in logs or statistics).
-- Wake-word audio: the phrase is detected by an offline model on the phone; audio isn't recorded,
-  kept or sent.
 - What the screen shows, when you say "show numbers": the list of buttons is read on the phone to
   place the numbers and is never stored or sent.
-- Notes you ask it to remember, routines, settings and learned habits (app-private storage, no
-  cloud backup).
+- Notes you ask it to remember and your settings (app-private storage, no cloud backup).
+  Routines and habits learned by earlier versions stay stored but are no longer used.
 - Notifications it reads for "what did I miss?" and "watch my messages": in memory only, at most
-  12 hours, gone when the app stops.
+  12 hours, gone when the app stops. One-way fingerprints of what it already told you (never the
+  text) are shared by both, so nothing is repeated.
 - A diagnostic log with timings and states, **never your words**, screen text or keys.
 
-## Speech recognition after "Hey Jarvis"
+## Speech recognition
 
 Your command is heard by the phone's own speech recogniser (Android's on-device service) or by
-JARVIS's offline model. Only if you turn on **"Use the phone's speech service"** in Settings may
+JARVIS's offline model. Only if you turn on **"Use phone's speech service"** in Settings may
 the phone's speech service (usually Google) receive the command audio over the internet, under
 that service's own privacy terms.
 
@@ -56,8 +55,8 @@ Firebase receives:
 
 - Which kind of command finished (from a fixed list such as "Back" or "Show numbers"), whether it
   worked, and roughly how long it took (e.g. "2-5 s").
-- App opens and time JARVIS was on screen (Firebase's standard engagement measure), hands-free
-  turned on or off, and that an ad-free pass was verified.
+- App opens and time JARVIS was on screen (Firebase's standard engagement measure), and that an
+  ad-free pass was verified.
 - Firebase's app-instance ID and basic device information (model, Android version, country from
   the network).
 
@@ -70,7 +69,7 @@ collection and resets the Analytics data on the phone.
 - **AdMob** shows banner ads on JARVIS's Activity page and, at most twice a day and 30 minutes
   apart, a full-screen ad right after a conversation ends while JARVIS's own screen is open.
   Never during listening, commands, confirmations, number navigation, on the lock screen, over
-  other apps, or while hands-free mode is on. To serve and measure ads, Google may
+  other apps. To serve and measure ads, Google may
   use the advertising ID, IP address and device information under Google's own policies. Where
   the law requires consent (e.g. EEA/UK), Google's consent form is offered in Settings → Ad
   privacy choices, and no ads load until you answer.
@@ -83,28 +82,28 @@ collection and resets the Analytics data on the phone.
 - **Open-Meteo** gets the city name when you ask about the weather.
 - Apps JARVIS opens for you (YouTube, WhatsApp, Calendar…) follow their own privacy policies.
 
-## Learn my routines (optional, off by default)
+## Routine learning (removed in 0.2.2)
 
-If you turn on Settings → Personalization → Learn my routines, JARVIS remembers on this phone
-which of your own successful commands follow one another (for example "open YouTube", then "show
-numbers"), as command types, app names and session numbers only, to offer a shortcut. It never
-records screen contents, notifications, messages, contacts, typed or dictated text, audio or
-transcripts. A phrase of your own ("number dikhao") is saved only after you confirm it. Say
-"stop learning", "forget my YouTube routine" or "forget everything you learned", or use the
-Forget button.
+Earlier versions could learn which commands you use together. From 0.2.2 JARVIS learns nothing
+from use and ignores anything saved before; that saved data stays on the phone until you
+uninstall JARVIS or clear its storage.
 
 ## Notification briefing (optional, off by default)
 
-With Settings → Notification briefing on, notification access allowed, and apps you chose, JARVIS
+Nothing is read until you allow notification access. When you ask "What did I miss?", JARVIS
+says who wrote, what the visible preview says and a possible next step; if a preview is hidden it
+says so and never guesses. Words in a notification never make JARVIS act; a reply is only
+drafted and is sent after you say yes. With "Read on the phone" on and apps you chose, JARVIS
 reads aloud, on the phone, the sender, time and visible preview of new notifications from those
 apps. Codes, bank and payment alerts are named but never read; on a locked phone it gives counts
 only; unplugging headphones stops it. It keeps one-way fingerprints of what it already read (never
 the text) so it can say only what's new. Notifications are never sent to Gemini by the briefing,
-never used for learning, and never logged.
+never used for learning, and never logged. With "Read on the phone" off, "What did I miss?"
+goes to Gemini (with your key) as a summary of recent notifications, codes hidden.
 
 ## On the lock screen
 
-If "Use JARVIS on the lock screen" is on (Settings → Lock screen), anyone near the locked phone can
+When JARVIS is started on a locked phone (for example as the phone's assistant), anyone near it can
 ask the time, weather, battery, flashlight, volume, music, alarms and timers, ask general
 questions, and call your contacts after answering yes to "Call …?". On a locked phone JARVIS
 reads nothing personal (messages, notifications, calendar, notes, the screen), sends nothing,
@@ -112,10 +111,10 @@ opens no apps, and doesn't tell Gemini your usage habits. The phone stays locked
 
 ## Permissions
 
-Each permission is asked when a feature first needs it and can be refused: microphone (talking,
-hands-free), contacts, calendar, notification access, display over other apps (floating orb),
-Accessibility (voice navigation and phone control), and phone calls (only to start a call you
-confirmed by voice on a locked phone; Settings → Lock screen). You can turn any off in Android Settings at
+Each permission is asked when a feature first needs it and can be refused: microphone (talking),
+contacts, calendar, notification access, Accessibility (voice navigation and phone control), and
+phone calls (only to start a call you confirmed by voice on a locked phone). JARVIS no longer
+asks to display over other apps. You can turn any off in Android Settings at
 any time. Uninstalling JARVIS deletes everything it kept on the phone.
 
 ## Contact

@@ -73,7 +73,6 @@ object UsageStats {
 
     fun adFreeVerified(context: Context) = log(context, Allowlist.AD_FREE_VERIFIED, mapOf("store" to "play"))
 
-    fun handsFree(context: Context, on: Boolean) = log(context, Allowlist.HANDS_FREE, mapOf("on" to on.toString()))
 
     /** Applies the user's answer to Firebase (collection and consent mode); safe to call any time. */
     fun applyConsent(context: Context) {

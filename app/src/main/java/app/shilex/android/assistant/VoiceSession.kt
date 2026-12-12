@@ -6,7 +6,6 @@ import android.os.SystemClock
 import app.shilex.android.Diag
 import app.shilex.android.audio.MicRecorder
 import app.shilex.android.audio.TalkOver
-import app.shilex.android.audio.WaveStop
 import app.shilex.android.audio.MusicPause
 import app.shilex.android.control.ControlService
 import app.shilex.android.audio.Speaker
@@ -18,6 +17,7 @@ import app.shilex.android.data.KeyVault
 import app.shilex.android.data.Settings
 import app.shilex.android.data.UsageStats
 import app.shilex.android.data.checkGeminiKey
+import app.shilex.android.data.cleanGeminiKey
 import app.shilex.android.live.LiveClient
 import app.shilex.android.live.LiveEvent
 import app.shilex.android.learn.Habits
@@ -60,7 +60,6 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
     private val client = LiveClient(http)
     private val speaker = Speaker()
     private val mic = MicRecorder(::onMicChunk)
-    private val wave = WaveStop(app) { interrupt("a wave") }
     private val talkOver = TalkOver(speaker)
     private val transcript = Transcript()
     private val tools = ToolRunner(
@@ -103,11 +102,14 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
     @Volatile private var voiceAt = 0L; @Volatile private var mutedChunks = 0; @Volatile private var loudest = 0
 
     suspend fun saveKey(key: String): String? {
-        val trimmed = key.trim()
+        val trimmed = cleanGeminiKey(key) ?: return "That doesn't look like a Gemini key. Copy it again from Google AI Studio."
         if (trimmed.isEmpty()) return "Paste your Gemini key first."
         return when (val result = checkGeminiKey(http, trimmed)) {
             KeyCheckResult.Ok -> {
-                vault.write(KeyVault.GEMINI_KEY, trimmed)
+                if (runCatching { vault.write(KeyVault.GEMINI_KEY, trimmed) }.isFailure) {
+                    Diag.w("key: couldn't save to the Keystore")
+                    return "This phone couldn't save the key safely. Restart the phone and try again."
+                }
                 _state.update { it.copy(hasKey = true, problem = null) }
                 null
             }
@@ -123,7 +125,7 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
 
     /** Call only after the mic is allowed. [firstText], heard or typed, goes to Gemini as the user's turn. */
     fun start(firstText: String? = null) {
-        // Typed during a session (floating orb): send now, or once connected.
+        // Typed during a session: send now, or once connected.
         if (wanted && firstText != null) return tools.userSpoke(firstText).also {
             if (_state.value.phase == Phase.Connecting) pendingText = firstText else client.send(LiveProtocol.userTextMessage(firstText))
         }
@@ -149,7 +151,7 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
             while (isActive) {
                 delay(WATCH_MS)
                 // Music sounds like speech and keeps a session open forever. YouTube Music sometimes resumes by itself
-                // after pausing, so pause it once more; if it plays again the user wants it, so end and let "Hey Jarvis" listen.
+                // after pausing, so pause it once more; if it plays again the user wants it, so end.
                 musicChecks = if (musicPause.othersPlaying() && !speaker.isAudible(tailMs = 1_500)) musicChecks + 1 else 0
                 if (musicAsked) {
                     musicChecks = 0
@@ -174,7 +176,6 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
         // One Gemini conversation in which the user was heard counts as one task (opt-in usage counts).
         if (wanted && lastActivity > startedAt) UsageStats.geminiDone(app, reason, SystemClock.elapsedRealtime() - startedAt)
         wanted = false
-        wave.watch(false)
         VoiceService.stop(app)
         musicPause.resume()
         tools.reset()
@@ -206,7 +207,6 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
     fun interrupt(how: String = "tap") {
         if (_state.value.phase != Phase.Speaking) return
         Diag.i("reply: stopped by $how")
-        wave.watch(false)
         droppingReply = true
         speaker.flush()
         _state.update { it.copy(phase = Phase.Listening) }
@@ -274,7 +274,6 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
                 speaker.play(event.pcm, event.sampleRate)
                 _level.value = loudness(pcmLevel(event.pcm))
                 _state.update { it.copy(phase = Phase.Speaking) }
-                wave.watch(settings.waveToStop)
             }
             is LiveEvent.UserText -> {
                 lastActivity = SystemClock.elapsedRealtime()
@@ -293,7 +292,6 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
             LiveEvent.Interrupted -> {
                 // The server cut the old reply itself; audio after this is a new one.
                 Diag.i("reply: interrupted by the user's voice")
-                wave.watch(false)
                 droppingReply = false
                 replyStarted = false
                 speaker.flush()
@@ -306,7 +304,6 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
                 transcript.endTurn()
                 scope.launch {
                     while (speaker.isAudible(tailMs = 0)) delay(100)
-                    wave.watch(false)
                     if (wanted && _state.value.phase == Phase.Speaking) {
                         _state.update { it.copy(phase = Phase.Listening) }
                     }
@@ -349,13 +346,8 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
         // Without headphones the mic would hear the reply and answer itself.
         val echoRisk = settings.halfDuplex && !headphonesConnected(app)
         if (echoRisk && speaker.isAudible()) {
-            val voice = if (settings.talkOver) talkOver.duringReply(raw, pcm) else null
-            if (voice == null) {
-                mutedChunks++
-                return
-            }
-            interrupt("you talked over it")
-            voice.forEach(client::sendAudio)
+            // Talking over a reply is off: the mic stays muted until the reply ends ("stop" still works after).
+            mutedChunks++
             return
         }
         val level = pcmLevel(pcm)

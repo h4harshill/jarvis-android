@@ -4,12 +4,13 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 
 /**
- * How loud JARVIS's own voice is, as a share of the phone's volume (Gemini's voice, on-phone
- * replies and read-out messages). Only JARVIS gets quieter; videos and music keep their volume.
+ * JARVIS's own voice plays at the phone's normal media volume. The old "Voice volume" setting was
+ * removed; a low level saved by an earlier version ("voice_level") is never read, so it can't keep
+ * replies quiet.
  */
 object VoiceVolume {
-    const val LEVEL = 0.3f
+    const val level: Float = 1.0f
 
-    /** Pass to [TextToSpeech.speak] so the phone's built-in voice uses [LEVEL]. */
-    fun ttsParams(): Bundle = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, LEVEL) }
+    /** Pass to [TextToSpeech.speak]: full share of the phone's own volume. */
+    fun ttsParams(): Bundle = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, level) }
 }

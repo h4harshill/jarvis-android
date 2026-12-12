@@ -33,7 +33,7 @@ sealed interface LocalCommand {
     data class TapLabel(val label: String) : LocalCommand
     /** What can be said, briefly. */
     data object Help : LocalCommand
-    /** Ends this turn; the wake word keeps listening ("Hey Jarvis" starts again). */
+    /** Ends this turn; a mic tap starts the next one. */
     data object StopListening : LocalCommand
     /** "Turn off Jarvis": the control session ends (display timeout back to normal); standby stays if on. */
     data object TurnOff : LocalCommand

@@ -93,6 +93,7 @@ class ToolRunner(
     @Volatile private var pending: Pending? = null
     // What the user said and which tools ran since the last turn, for [afterTurn].
     private val heard = StringBuffer()
+    private val NAV_WORDS = 5
     @Volatile private var offDone = false
     @Volatile private var dictatingAt = -DICTATION_MS
     private val used = Collections.synchronizedList(mutableListOf<SkippedSteps.Used>())
@@ -222,11 +223,23 @@ class ToolRunner(
     fun afterTurn() {
         Habits.get(context).stopExpecting() // only the first request's own tools teach its words
         val missed = SkippedSteps.find(heard.toString(), used.toList())
+        // Built-in navigation (scroll, back, home; English or Hindi) said alone, which Gemini didn't
+        // act on: the phone does it, so these never depend on Gemini understanding the words.
+        val nav = heard.toString().trim().takeIf { used.isEmpty() && !offDone && it.split(Regex("\\s+")).size <= NAV_WORDS }
+            ?.takeIf { NavRouter.match(it).let { c -> c is LocalCommand.Scroll || c == LocalCommand.Back || c == LocalCommand.Home } }
         // Numbers and names only: the plan's outline and the tools used, never the words.
         if (heard.isNotEmpty()) Diag.i("tool: turn check (${Steps.shape(heard.toString())}; tools ${used.joinToString { it.tool }.ifEmpty { "none" }})")
         heard.setLength(0)
         used.clear()
         offDone = false
+        if (nav != null) {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                Diag.i("tool: navigation in a Gemini chat, handing back to the phone")
+                app.shilex.android.assistant.VoiceSession.get(context).stop("phone command")
+                LocalTurn.get(context).takeOver(nav)
+            }
+            return
+        }
         if (missed.isEmpty()) return
         Diag.i("tool: Gemini skipped ${missed.size} phone step(s); the phone did them")
         val actions = LocalActions(context)

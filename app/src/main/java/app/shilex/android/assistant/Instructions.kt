@@ -29,7 +29,7 @@ object Instructions {
             .replace(
                 "Questions:",
                 "Phone screen: you can't read or tap the screen. To move around an app, the user says " +
-                    "\"Hey Jarvis\" then \"show numbers\", a number, \"go back\" or \"scroll down\" (handled on the phone).\n\nQuestions:",
+                    "taps the mic and says \"show numbers\", a number, \"go back\" or \"scroll down\" (handled on the phone).\n\nQuestions:",
             )
     }
 

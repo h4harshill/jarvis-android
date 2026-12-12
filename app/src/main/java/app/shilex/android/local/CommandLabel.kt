@@ -22,7 +22,7 @@ val LocalCommand.label: String
         LocalCommand.HideNumbers -> "Hide numbers"
         is LocalCommand.TapNumber -> "Tap a number"
         is LocalCommand.PlayVideo -> "YouTube"
-        LocalCommand.HandsFreeOff -> "Hands-free off"
+        LocalCommand.HandsFreeOff -> "Microphone off"
         LocalCommand.SkipAd -> "Skip ad"
         is LocalCommand.TapLabel -> "Tap a label"
         LocalCommand.Help -> "Help"

@@ -37,6 +37,7 @@ class Speaker {
             if (gen != generation) return@execute
             val out = trackFor(sampleRate)
             if (first) {
+                out.setVolume(VoiceVolume.level) // the user may have changed it in Settings
                 // A little silence first gives network hiccups room before the speaker runs dry.
                 val lead = ByteArray((sampleRate * LEAD_IN_MS / 1000).toInt() * 2)
                 keep(lead, sampleRate)
@@ -107,7 +108,7 @@ class Speaker {
             .setBufferSizeInBytes(minBuffer * 4)
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
-        created.setVolume(VoiceVolume.LEVEL)
+        created.setVolume(VoiceVolume.level)
         created.play()
         clearRing()
         track = created

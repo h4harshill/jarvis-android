@@ -1,7 +1,7 @@
 package app.shilex.android.local
 
 /**
- * How long JARVIS waits for the next command after "Hey Jarvis" (Settings: 15, 20, 30, 60 s or
+ * How long JARVIS waits for the next command after a mic tap (Settings: 15, 20, 30, 60 s or
  * never). The interval runs only while JARVIS is ready and the user is silent: it pauses when
  * speech begins and stays paused while the command is handled and answered; listening then
  * reopens with a fresh interval. When the speech engine ends a request on its own (silence), it

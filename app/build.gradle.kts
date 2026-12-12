@@ -15,8 +15,8 @@ android {
         applicationId = "app.shilex.android"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.2.2"
         // Phones only (ONNX Runtime ships native code per CPU type).
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -46,6 +46,9 @@ android {
     fun admob(name: String, test: String) = providers.gradleProperty(name).orNull ?: test
     defaultConfig.manifestPlaceholders["admobAppId"] = admob("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
     defaultConfig.buildConfigField("String", "ADMOB_BANNER_ID", "\"${admob("ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/9214589741")}\"")
+    // Phones that always get test ads (ADMOB_TEST_DEVICES, comma-separated hashed IDs from the SDK's
+    // log), so the developer's own testing never counts as invalid traffic on the real ad units.
+    defaultConfig.buildConfigField("String", "ADMOB_TEST_DEVICES", "\"${admob("ADMOB_TEST_DEVICES", "")}\"")
     defaultConfig.buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${admob("ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712")}\"")
     flavorDimensions += "store"
     productFlavors {
@@ -111,8 +114,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.okhttp)
-    // On-device wake word (openWakeWord ONNX models), MIT licence.
-    implementation(libs.onnxruntime.android)
     // Offline speech for local commands (Vosk, Apache 2.0); the model comes from fetchVoskModel.
     implementation(libs.vosk.android)
     debugImplementation(libs.androidx.compose.ui.tooling)

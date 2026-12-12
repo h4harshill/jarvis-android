@@ -11,51 +11,52 @@ JARVIS isn't on the Play Store, so it's installed from the APK file.
 3. **Open the APK.** Android asks to allow installing from your browser or Files app
    ("Install unknown apps"): allow it for that app, then tap **Install**.
 4. **Open JARVIS** and follow the setup: allow the microphone. The free Gemini API key from
-   [Google AI Studio](https://aistudio.google.com/apikey) is optional: hands-free voice control
-   and phone commands (open apps, numbers, back, volume, torch, time) work without it; questions
+   [Google AI Studio](https://aistudio.google.com/apikey) is optional: voice navigation and
+   phone commands (open apps, numbers, back, volume, torch, time) work without it; questions
    and messages need it.
 
-## Hands-free voice control (for someone who can't touch the phone)
+## Voice control (for someone who can't easily touch the phone)
 
 A helper does these steps once, by touch:
 
-1. **Phone control:** JARVIS → Settings → Permissions → Phone control → Open → JARVIS → On.
+1. **Phone control:** JARVIS → Settings → Permissions → Phone control → Turn on → JARVIS → On.
    On Android 13+, Android first blocks this for installed-from-file apps: open
    **Settings → Apps → JARVIS → ⋮ (top right) → Allow restricted settings**, then turn on JARVIS
    under **Settings → Accessibility → Installed apps**.
-2. **Hands-free mode:** JARVIS → Settings → Voice control → Hands-free mode → on.
-3. **Keep it running:** Settings → Permissions → Background running → set JARVIS to
-   **Unrestricted** (Samsung: Battery → Unrestricted), so the phone doesn't stop "Hey Jarvis".
-4. *(Optional)* **How long JARVIS waits** for the next command: Settings → Voice control
-   (15, 20, 30, 60 seconds or Never; default 20).
-5. **Practise:** Settings → Voice control → Practise. Say "Hey Jarvis", then "show numbers",
-   "tap 2", "tap Blue", "scroll down", "cancel", "go back".
+2. **Keep it running:** Settings → Permissions → Background running → set JARVIS to
+   **Unrestricted** (Samsung: Battery → Unrestricted), so the phone doesn't cut a conversation
+   short in other apps.
+3. **How long JARVIS waits for the next command:** Settings → Voice control → Wait for my next
+   command: 15, 20, 30 or 60 seconds, or "Until I say stop" (default 20 seconds).
+4. *(Optional)* Make JARVIS the phone's assistant (Settings → Gemini → Default assistant), so a
+   long-press on Home starts it.
 
-Then, by voice only: "Hey Jarvis" → "open YouTube" → "show numbers" → "tap 5" → "scroll down" →
-"go back" → "hide numbers". Hindi and Hinglish work too ("numbers dikhao", "paanch dabao",
-"wapas jao"). Say "help" to hear the commands.
+Then tap the mic and say: "open YouTube" → "show numbers" → "tap 5" → "scroll down" →
+"go back" → "hide numbers". Hindi and Hinglish work too ("नंबर दिखाओ", "पाँच दबाओ",
+"नीचे स्क्रीन करो", "वापस जाओ", or "numbers dikhao", "paanch dabao", "wapas jao").
+Say "help" to hear the commands.
 
-- **"Stop listening"**: closes listening; "Hey Jarvis" opens it again.
-- **"Turn off Jarvis" / "Jarvis band karo"**: also ends screen control (the screen times out
-  normally again).
-- **"Microphone off" / "mic poora band karo"**: all listening stops, even for "Hey Jarvis".
-  To turn it back on, someone taps **Turn listening on** on JARVIS's Home screen.
+- **"Stop"** or **"stop listening"**: listening ends; tap the mic to start again.
+- **"Turn off Jarvis" / "Jarvis band karo"**: also ends screen control.
+- **"Microphone off"**: all listening stops until someone taps the mic.
 
-While a session is active the screen stays on (a small "JARVIS active" chip shows it); pressing
-the power button ends it.
+JARVIS listens only after the mic is tapped (there is no wake word), and lets go of the
+microphone as soon as listening ends.
 
 ## Optional features
 
-- **Notification briefing** ("summarize my notifications", "WhatsApp ka summary batao"):
-  Settings → Notification briefing → on, allow notification access, tick the apps it may read.
-- **Lock screen:** Settings → Lock screen. Safe requests and voice-confirmed calls work while the
-  phone is locked; for calls, tap Allow under "Calls from the lock screen".
-- **Learn my routines:** Settings → Personalization (off until you turn it on).
-- **Floating orb:** Settings → Floating orb → allow "Display over other apps".
+- **Notification briefing** ("What did I miss?", "WhatsApp ka summary batao"): Settings →
+  Notification briefing → Notification access → Open → JARVIS → Allow. To have the phone read
+  briefings itself, turn on "Read on the phone" and tick the apps it may read.
+- **Locked phone:** safe requests (time, weather, battery, torch, volume, music, alarms, timers,
+  general questions) and calls confirmed by voice work while the phone stays locked; nothing
+  personal is read.
 
 ## Updating
 
 Download the newer APK and open it: it installs over the old one and keeps your settings.
+Settings for features that were removed (wake word, floating orb, talk over, wave to interrupt,
+voice volume, routine learning) are ignored; anything they saved stays on the phone.
 
 ## Uninstalling
 

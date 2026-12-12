@@ -16,8 +16,16 @@ class Briefed(private val file: File, private val clock: () -> Long = System::cu
         runCatching { JSONObject(file.readText()) }.getOrNull()?.let { o -> o.keys().forEach { spoken[it] = o.getLong(it) } }
     }
 
+    /** Ids whose words were read out (by any briefing or "what did I miss?"). */
     @Synchronized
-    fun ids(): Set<String> = spoken.keys.toSet()
+    fun ids(): Set<String> = spoken.keys.filterNot { it.startsWith(ANNOUNCED) }.toSet()
+
+    /** Whether [id] was already read out or announced, so an incoming announcement isn't repeated. */
+    @Synchronized
+    fun told(id: String): Boolean = id in spoken || "$ANNOUNCED$id" in spoken
+
+    /** "Watch my messages" said who sent [id] (not what): a later briefing still reads its words. */
+    fun announced(id: String) = mark(listOf("$ANNOUNCED$id"))
 
     @Synchronized
     fun mark(ids: Collection<String>) {
@@ -35,6 +43,7 @@ class Briefed(private val file: File, private val clock: () -> Long = System::cu
     }
 
     companion object {
+        private const val ANNOUNCED = "a:"
         private const val KEEP_MS = 3 * 24 * 60 * 60 * 1000L
         private const val MAX = 3_000
 

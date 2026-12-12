@@ -169,6 +169,16 @@ object HabitKeys {
         }
     }
 
+    /** How an app's name is written ("youtube" → "YouTube"), for Home's buttons. */
+    private fun appName(value: String): String =
+        BRANDS[value.lowercase()] ?: value.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+
+    private val BRANDS = mapOf(
+        "youtube" to "YouTube", "youtube music" to "YouTube Music", "whatsapp" to "WhatsApp", "linkedin" to "LinkedIn",
+        "tiktok" to "TikTok", "phonepe" to "PhonePe", "paytm" to "Paytm", "gmail" to "Gmail", "chatgpt" to "ChatGPT",
+        "bookmyshow" to "BookMyShow", "jiohotstar" to "JioHotstar", "hotstar" to "Hotstar",
+    )
+
     /** Short words for a key, for Gemini's summary and Home's buttons. */
     fun describe(key: String): String {
         val (kind, value) = key.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
@@ -178,7 +188,7 @@ object HabitKeys {
             "media" -> "music $value"
             "torch" -> "torch $value"
             "timer" -> "${(value.toIntOrNull() ?: 0) / 60} min timer"
-            "app" -> "open ${value.replaceFirstChar { it.uppercase() }}"
+            "app" -> "open ${appName(value)}"
             else -> kind
         }
     }

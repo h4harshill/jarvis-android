@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class LocalPhase { Idle, Listening, Doing, Speaking }
 
 /**
- * One request after the wake word, handled on the phone: speech → [LocalRouter] →
+ * One request after the mic is tapped, handled on the phone: speech → [LocalRouter] →
  * [LocalActions] → a short spoken reply. Requests it doesn't know go to a Gemini session
  * with the words already heard. Speech is heard by the phone's own on-device recogniser if it
  * has one, else by Vosk offline ([OfflineSpeech]); the phone's network recogniser only if the
@@ -41,7 +41,7 @@ class LocalTurn private constructor(private val context: Context) {
     private val voice = ReplyVoice(context, main) { afterSpeech() }
     private var heardAt = 0L
     private var heardFrom = 0L
-    // After "Hey Jarvis" commands follow one another until the silence interval runs out ([ListenWindow]).
+    // After the mic is tapped, commands follow one another until the silence interval runs out ([ListenWindow]).
     private val personal = Personal(context, main, actions)
     private val briefer = app.shilex.android.notify.Briefer(context)
     private val wifi = WifiOffer(context, main, { reply(it) }, { handOff(it) })
@@ -51,7 +51,7 @@ class LocalTurn private constructor(private val context: Context) {
     private var freshNext = true
     private var typedTurn = false
     private var endAfterReply = false
-    private var followUp = false // false until the first request after "Hey Jarvis" was heard
+    private var followUp = false // false until the first request after the mic tap was heard
     private var wifiFor: String? = null // a request waiting for the answer to "Shall I turn on Wi-Fi?"
     @Volatile private var mediaUntrusted = false
     private var afterSpeech: () -> Unit = {}
@@ -75,9 +75,8 @@ class LocalTurn private constructor(private val context: Context) {
 
     /**
      * True if this turn took over; false means the caller should start Gemini as before.
-     * [fromWake]: other audio is paused (and checked) before a short tone says "listening".
      */
-    fun start(fromWake: Boolean = false): Boolean {
+    fun start(): Boolean {
         if (active) return true
         val kind = recogniser() ?: return false.also { Diag.i("local: no allowed speech recogniser, using Gemini") }
         this.kind = kind
@@ -89,21 +88,10 @@ class LocalTurn private constructor(private val context: Context) {
         freshNext = true
         mediaUntrusted = false
         _phase.value = LocalPhase.Listening
-        VoiceService.start(context) // stops the wake listener so the recogniser gets the mic
+        VoiceService.start(context) // keeps listening alive in other apps
         musicPause.pause()
         warmUpVoice()
-        if (fromWake) {
-            musicPause.awaitQuiet(QUIET_WAIT_MS) { quiet ->
-                // Media that won't stop (YouTube's home preview) could speak into the command:
-                // then only on-phone commands count and nothing goes to Gemini.
-                mediaUntrusted = !quiet
-                if (!quiet) Diag.w("local: media still playing, phone commands only this turn")
-                VoiceService.listeningTone()
-                main.postDelayed({ listen(kind) }, TONE_MS)
-            }
-        } else {
-            main.postDelayed({ listen(kind) }, MIC_HANDOVER_MS)
-        }
+        main.postDelayed({ listen(kind) }, MIC_HANDOVER_MS)
         return true
     }
 
@@ -118,7 +106,7 @@ class LocalTurn private constructor(private val context: Context) {
 
     /**
      * A phone-only command said during a Gemini chat (show numbers, tap 5): the chat ends and the
-     * phone does it, then keeps listening for the next command as after "Hey Jarvis".
+     * phone does it, then keeps listening for the next command as after a mic tap.
      */
     fun takeOver(text: String) {
         if (active) return
@@ -143,7 +131,7 @@ class LocalTurn private constructor(private val context: Context) {
     /**
      * Opens listening again for the next command, with a fresh interval. Not after a typed request
      * or an ending command, not on a locked phone, and not while a video plays again (its speech
-     * would be heard as commands): then it's back to "Hey Jarvis".
+     * would be heard as commands): then listening ends until the mic is tapped.
      */
     private fun listenAgain() {
         val k = kind ?: recogniser()
@@ -159,9 +147,9 @@ class LocalTurn private constructor(private val context: Context) {
         listener.listen(kind)
     }
 
-    /** The silence interval ran out: a short cue, and back to "Hey Jarvis" (the session goes on). */
+    /** The silence interval ran out: a short cue, and listening ends. */
     private fun windowClosed() {
-        Diag.i("local: no command within the interval, back to the wake word")
+        Diag.i("local: no command within the interval, stopped listening")
         VoiceService.stoppedTone()
         finish()
     }
@@ -170,7 +158,7 @@ class LocalTurn private constructor(private val context: Context) {
         when (step) {
             is ListenWindow.Next.Rearm -> kind?.let { k -> main.postDelayed({ if (active) listen(k) }, step.afterMs) } ?: finish()
             ListenWindow.Next.Expire -> windowClosed()
-            ListenWindow.Next.GiveUp -> reply(LocalResult("I can't hear you right now. Say Hey Jarvis to try again.")).also { endAfterReply = true }
+            ListenWindow.Next.GiveUp -> reply(LocalResult("I can't hear you right now. Tap the mic to try again.")).also { endAfterReply = true }
         }
     }
 
@@ -209,9 +197,9 @@ class LocalTurn private constructor(private val context: Context) {
 
     private fun handle(texts: List<String>) {
         ControlService.instance?.overlay?.showListening(false)
-        // Only "Hey Jarvis" again (said twice, or the wake fired early): just listen once more.
+        // Only the name ("Hey Jarvis") with nothing asked: just listen once more.
         if (texts.isNotEmpty() && WakePhrase.onlyThePhrase(texts.first())) {
-            Diag.i("local: heard only the wake phrase, listening again")
+            Diag.i("local: heard only the name, listening again")
             reply(LocalResult("", followUp = true))
             return
         }
@@ -255,7 +243,7 @@ class LocalTurn private constructor(private val context: Context) {
         }
         if (command == null && mediaUntrusted) {
             Diag.i("local: no local match while media played, not sending to Gemini")
-            reply(LocalResult("Sorry, I didn't catch that. Say Hey Jarvis and try again."))
+            reply(LocalResult("Sorry, I didn't catch that. Tap the mic and try again."))
             return
         }
         if (command == null) {
@@ -357,7 +345,7 @@ class LocalTurn private constructor(private val context: Context) {
         active = false
         _phase.value = LocalPhase.Idle
         musicPause.resume()
-        VoiceService.stop(context) // back to the wake listener
+        VoiceService.stop(context)
         main.postDelayed(::shutDownVoice, SHUTDOWN, VOICE_IDLE_MS)
     }
 
@@ -382,10 +370,9 @@ class LocalTurn private constructor(private val context: Context) {
 
     companion object {
         private const val MIC_HANDOVER_MS = 300L
-        private const val QUIET_WAIT_MS = 1_500L // focus loss, then our own Pause, then the fade-out
         private const val TONE_MS = 250L
         private const val SETTLE_MS = 700L // the screen changes after a tap before listening again
-        /** Commands after which listening closes (back to "Hey Jarvis", or off). */
+        /** Commands after which listening closes. */
         private val ENDS = setOf(LocalCommand.Stop, LocalCommand.StopListening, LocalCommand.TurnOff, LocalCommand.HandsFreeOff)
         private const val VOICE_IDLE_MS = 5 * 60_000L // keeps the speech model and voice loaded
         private val SHUTDOWN = Any()

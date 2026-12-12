@@ -1,5 +1,10 @@
 # Google Play release notes for JARVIS 0.2.0
 
+> **Out of date since 0.2.2.** The wake word, hands-free mode, the floating orb, "display over
+> other apps" and routine learning were removed. Rewrite the listing, the Accessibility and
+> microphone-service declarations and the demo-video scripts below (no "Hey Jarvis"; the user taps
+> the mic) before the next Play upload.
+
 Prepared 28 November 2026 from the official pages below (read that day). Policies change; check
 each link again before submitting. Nothing here is approval by Google.
 

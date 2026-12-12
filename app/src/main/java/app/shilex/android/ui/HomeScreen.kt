@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,15 +56,11 @@ import app.shilex.android.local.LocalPhase
 import app.shilex.android.local.MediaKey
 import app.shilex.android.task.Task
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.shilex.android.assistant.VoiceService
-import app.shilex.android.wake.WakePhrase
-import app.shilex.android.wake.WakeState
-import app.shilex.android.wake.WakeWordModel
 
 /** What the assistant is doing, in words and a colour, from the session and the local turn. */
 private data class Status(val title: String, val hint: String, val badge: String, val orb: Phase, val live: Boolean)
 
-private fun status(state: UiState, local: LocalPhase, wake: WakeState, session: Boolean): Status = when {
+private fun status(state: UiState, local: LocalPhase, session: Boolean): Status = when {
     local == LocalPhase.Listening -> Status("Listening", "Say a command. Simple ones run on this phone.", "On phone", Phase.Listening, true)
     local == LocalPhase.Doing -> Status("Working", "Doing it on this phone.", "On phone", Phase.Connecting, true)
     local == LocalPhase.Speaking -> Status("Speaking", "Answered on this phone.", "On phone", Phase.Speaking, true)
@@ -72,29 +69,13 @@ private fun status(state: UiState, local: LocalPhase, wake: WakeState, session: 
     state.phase == Phase.Speaking -> Status("Speaking", "Tap the orb to cut in.", "Gemini", Phase.Speaking, true)
     session && state.problem == null -> Status(
         "Active",
-        "The screen stays on. Say \"${WakePhrase.PHRASE}\" for the next command, or \"Jarvis off\" to finish.",
+        "The screen stays on. Tap the mic for the next command, or say \"Jarvis off\" to finish.",
         "${Branding.ASSISTANT_NAME} active",
         Phase.Off,
         false,
     )
-    else -> Status(
-        "Standby",
-        // The real listener state, not the setting: the user must be able to trust "on".
-        state.problem ?: when (wake) {
-            WakeState.Listening -> "Say \"${WakePhrase.PHRASE}\", or tap the mic."
-            WakeState.MicBusy -> "Another app is using the microphone, so \"${WakePhrase.PHRASE}\" can't be heard right now."
-            WakeState.Starting -> "Starting to listen for \"${WakePhrase.PHRASE}\"…"
-            WakeState.Off -> "Tap the mic to talk."
-        },
-        when (wake) {
-            WakeState.Listening -> "Listening for \"${WakePhrase.PHRASE}\""
-            WakeState.MicBusy -> "Mic busy"
-            WakeState.Starting -> "Starting"
-            WakeState.Off -> "Mic off"
-        },
-        Phase.Off,
-        false,
-    )
+    // Nothing listens between requests: the mic button, the orb or typing starts one.
+    else -> Status("Ready", state.problem ?: "Tap the mic or the orb to talk, or type below.", "Mic off", Phase.Off, false)
 }
 
 @Composable
@@ -104,7 +85,6 @@ fun HomeScreen(
     level: Float,
     task: Task?,
     activity: List<ActivityLog.Entry>,
-    wakeOn: Boolean,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onInterrupt: () -> Unit,
@@ -127,9 +107,8 @@ fun HomeScreen(
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (granted) onStart() else askMic.launch(Manifest.permission.RECORD_AUDIO)
     }
-    val wake by VoiceService.wakeState.collectAsStateWithLifecycle()
     val session by app.shilex.android.control.ControlSession.active.collectAsStateWithLifecycle()
-    val now = status(state, localPhase, wake, session)
+    val now = status(state, localPhase, session)
     val problem = state.problem != null && !now.live
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
@@ -137,8 +116,6 @@ fun HomeScreen(
             Text(Branding.ASSISTANT_NAME, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             Pill(now.badge, if (now.live) Accent else Muted)
         }
-
-        if (wake == WakeState.Off && !session) MicOffCard()
 
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Orb(
@@ -223,10 +200,18 @@ private fun QuickActions(onQuick: (LocalCommand) -> String, favourites: List<Loc
                         .background(Surface, MaterialTheme.shapes.small)
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
                         .clickable { answer = onQuick(command()) }
-                        .padding(vertical = 14.dp),
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    // Long learned labels ("Open YouTube", "Music pause") wrap to two centred lines.
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

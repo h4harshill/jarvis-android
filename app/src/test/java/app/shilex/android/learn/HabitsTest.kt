@@ -32,7 +32,7 @@ class HabitsTest {
         repeat(3) { h.record(LocalCommand.Torch(true), 22) }
         h.record(LocalCommand.Battery, 9)
         assertEquals(listOf(LocalCommand.OpenApp("youtube"), LocalCommand.Torch(true)), h.top(4))
-        assertTrue(h.summary(21).contains("Around this hour usually: open Youtube"))
+        assertTrue(h.summary(21).contains("Around this hour usually: open YouTube"))
         assertEquals(h.top(4), habits().top(4)) // survives a restart
     }
 

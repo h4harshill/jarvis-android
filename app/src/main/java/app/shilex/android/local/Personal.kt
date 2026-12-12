@@ -39,6 +39,8 @@ class Personal(private val context: Context, private val main: Handler, private 
 
     /** The answer to a pending question, or a routine/teaching request: the reply, or null. */
     fun before(texts: List<String>): String? {
+        // Routine learning was removed: its questions and voice controls no longer answer.
+        if (!settings.routinesLearning && !settings.routinesOn) return null
         question?.let { q ->
             question = null
             answer(texts.firstOrNull().orEmpty(), q)?.let { return it }
@@ -119,10 +121,10 @@ class Personal(private val context: Context, private val main: Handler, private 
             if (n == 0) "I have no ${ask.app} routine." else "Forgot your ${ask.app} routine."
         }
         RoutineTalk.Ask.ForgetAll -> "Forgot everything I learned about your routines and phrases.".also { book.forgetAll() }
-        RoutineTalk.Ask.StopLearning -> "I've stopped learning. Routines you approved still work; say turn off my routines to stop them.".also { settings.routinesLearning = false }
-        RoutineTalk.Ask.StartLearning -> "I'll learn your routines on this phone, and ask before I do anything new.".also { settings.routinesLearning = true }
-        RoutineTalk.Ask.RoutinesOff -> "Routines are off. I'll remember them until you say forget.".also { settings.routinesOn = false }
-        RoutineTalk.Ask.RoutinesOn -> "Routines are on.".also { settings.routinesOn = true }
+        RoutineTalk.Ask.StopLearning -> "I've stopped learning. Routines you approved still work; say turn off my routines to stop them."
+        RoutineTalk.Ask.StartLearning -> "I'll learn your routines on this phone, and ask before I do anything new."
+        RoutineTalk.Ask.RoutinesOff -> "Routines are off. I'll remember them until you say forget."
+        RoutineTalk.Ask.RoutinesOn -> "Routines are on."
         is RoutineTalk.Ask.Teach -> {
             question = Question.Phrase(ask.phrase, ask.command)
             "When you say \"${ask.phrase}\", I'll ${RoutineKeys.describe(RoutineKeys.key(ask.command)!!)}. Is that right?"

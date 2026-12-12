@@ -5,11 +5,9 @@ import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import app.shilex.android.Diag
-import app.shilex.android.assistant.VoiceService
 import app.shilex.android.control.ActionGate
 import app.shilex.android.control.ControlService
 import app.shilex.android.control.ControlSession
-import app.shilex.android.data.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,7 +47,7 @@ class NavActions(private val context: Context) {
             }
             is LocalCommand.TapNumber -> {
                 val picked = control.numbers.pick(command.number, heardFrom)
-                // After a tap the screen usually changes: keep listening so the next number needs no wake word.
+                // After a tap the screen usually changes: keep listening so the next number needs no tap.
                 LocalResult(picked.reply, followUp = picked.askAgain || (picked.tapped && control.numbers.showing))
             }
             is LocalCommand.TapLabel -> {
@@ -70,25 +68,16 @@ class NavActions(private val context: Context) {
         }
     }
 
-    /**
-     * This turn ends and the numbers go away; the wake word keeps listening if it is on, and the
-     * reply says truthfully which it is.
-     */
+    /** This turn ends and the numbers go away. */
     private fun stopListening(): LocalResult {
         ControlService.instance?.numbers?.hide()
-        Diag.i("hands-free: stop listening by voice")
-        return LocalResult(
-            if (VoiceService.wakeWordWanted(context)) {
-                "Okay, I've stopped. Say Hey Jarvis when you need me."
-            } else {
-                "Okay, I've stopped. The wake word is off, so open ${app.shilex.android.Branding.ASSISTANT_NAME} to talk again."
-            },
-        )
+        Diag.i("voice: stop listening by voice")
+        return LocalResult("Okay, I've stopped. Tap the mic when you need me.")
     }
 
     /**
      * "Turn off Jarvis": screen control ends (the display times out normally again), command
-     * listening and any Gemini audio close; the wake word stays only if the user turned it on.
+     * listening and any Gemini audio close.
      */
     private fun turnOff(): LocalResult {
         ControlSession.end("turned off by voice")
@@ -98,19 +87,13 @@ class NavActions(private val context: Context) {
         return LocalResult("Jarvis off.")
     }
 
-    /** "Microphone off": every JARVIS recorder stops until someone switches listening on by touch. */
+    /** "Microphone off": everything listening stops, as "Jarvis off". */
     private fun handsFreeOff(): LocalResult {
-        // Settings first: anything stopping below must not restart the wake listener.
-        Settings(context).apply {
-            handsFree = false
-            wakeWord = false
-        }
         ControlSession.end("microphone off by voice")
         app.shilex.android.assistant.VoiceSession.get(context).stop("microphone off by voice")
         ControlService.instance?.numbers?.hide()
-        VoiceService.start(context)
-        Diag.i("hands-free: turned off by voice")
-        return LocalResult("Microphone off. I won't listen for Hey Jarvis until someone turns hands-free on in ${app.shilex.android.Branding.ASSISTANT_NAME}.")
+        Diag.i("voice: microphone off by voice")
+        return LocalResult("Microphone off. Tap the mic when you need me.")
     }
 
     /**
@@ -174,7 +157,7 @@ class NavActions(private val context: Context) {
         scope.launch {
             if (!control.waitFor(YOUTUBE, OPEN_WAIT_MS)) {
                 Diag.w("youtube: didn't come to the front (${control.foregroundPackage()})")
-                return@launch LocalTurn.get(context).speak("YouTube didn't open. Say Hey Jarvis, go home, and try again.")
+                return@launch LocalTurn.get(context).speak("YouTube didn't open. Say go home, and try again.")
             }
             repeat(TRIES) {
                 delay(STEP_MS)
@@ -185,7 +168,7 @@ class NavActions(private val context: Context) {
                 }
             }
             Diag.w("youtube: no video found")
-            LocalTurn.get(context).speak("I couldn't find a video to play. Say Hey Jarvis, show numbers, to pick one.")
+            LocalTurn.get(context).speak("I couldn't find a video to play. Say show numbers to pick one.")
         }
         return LocalResult(if (query.isEmpty()) "Opening YouTube." else "Playing $query on YouTube.")
     }
