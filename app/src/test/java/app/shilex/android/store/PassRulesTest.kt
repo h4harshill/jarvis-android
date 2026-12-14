@@ -54,13 +54,34 @@ class ServerReceiptTest {
     @Test
     fun fullScreenAdsAreRareAndNeverHandsFree() {
         val hour = 60 * 60_000L
-        assertTrue(PassRules.interstitialAllowed(handsFree = false, adFree = false, actionsSince = 2, lastShown = 0, shownToday = 0, now = hour))
+        assertTrue(PassRules.interstitialAllowed(handsFree = false, adFree = false, actionsSince = 2, lastShown = 0, shownToday = 0, now = hour, lastTouch = hour - 5_000))
         // Never when the user can't tap to close it, never for pass holders.
-        assertFalse(PassRules.interstitialAllowed(handsFree = true, adFree = false, actionsSince = 9, lastShown = 0, shownToday = 0, now = hour))
-        assertFalse(PassRules.interstitialAllowed(handsFree = false, adFree = true, actionsSince = 9, lastShown = 0, shownToday = 0, now = hour))
+        assertFalse(PassRules.interstitialAllowed(handsFree = true, adFree = false, actionsSince = 9, lastShown = 0, shownToday = 0, now = hour, lastTouch = hour - 5_000))
+        assertFalse(PassRules.interstitialAllowed(handsFree = false, adFree = true, actionsSince = 9, lastShown = 0, shownToday = 0, now = hour, lastTouch = hour - 5_000))
         // At least two actions apart, 30 minutes apart, two a day.
-        assertFalse(PassRules.interstitialAllowed(false, false, actionsSince = 1, lastShown = 0, shownToday = 0, now = hour))
-        assertFalse(PassRules.interstitialAllowed(false, false, actionsSince = 5, lastShown = hour - 60_000, shownToday = 1, now = hour))
-        assertFalse(PassRules.interstitialAllowed(false, false, actionsSince = 5, lastShown = 0, shownToday = 2, now = 10 * hour))
+        assertFalse(PassRules.interstitialAllowed(false, false, actionsSince = 1, lastShown = 0, shownToday = 0, now = hour, lastTouch = hour - 5_000))
+        assertFalse(PassRules.interstitialAllowed(false, false, actionsSince = 5, lastShown = hour - 60_000, shownToday = 1, now = hour, lastTouch = hour - 5_000))
+        assertFalse(PassRules.interstitialAllowed(false, false, actionsSince = 5, lastShown = 0, shownToday = 2, now = 10 * hour, lastTouch = 10 * hour - 5_000))
+    }
+
+    @Test
+    fun fullScreenAdsOnlyRightAfterATouch() {
+        val hour = 60 * 60_000L
+        fun allowed(lastTouch: Long) = PassRules.interstitialAllowed(false, false, actionsSince = 2, lastShown = 0, shownToday = 0, now = hour, lastTouch = lastTouch)
+        assertTrue(allowed(hour - 30_000))
+        assertTrue(allowed(hour - PassRules.TOUCH_WINDOW_MS))
+        // Voice only: never touched, or not for a while.
+        assertFalse(allowed(0))
+        assertFalse(allowed(hour - PassRules.TOUCH_WINDOW_MS - 1))
+    }
+
+    @Test
+    fun theTapThatStartsListeningDoesNotCount() {
+        RecentTouch.down(1_000)
+        RecentTouch.down(50_000) // the mic tap
+        RecentTouch.startedListening()
+        assertTrue(RecentTouch.last == 1_000L)
+        RecentTouch.down(60_000) // typing, or a quick action
+        assertTrue(RecentTouch.last == 60_000L)
     }
 }

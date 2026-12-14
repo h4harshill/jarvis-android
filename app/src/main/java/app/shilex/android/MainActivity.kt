@@ -40,6 +40,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) app.shilex.android.store.RecentTouch.down(System.currentTimeMillis())
+        return super.dispatchTouchEvent(event)
+    }
+
     /**
      * A conversation or command that ends while this screen is in front is a natural break for
      * a full-screen ad ([app.shilex.android.store.Ads.naturalBreak] decides; never during voice control).

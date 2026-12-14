@@ -65,11 +65,15 @@ object PassRules {
     /**
      * Full-screen ad cap (AdMob: at natural breaks, never more than one per two user actions):
      * at least [MIN_ACTIONS] finished conversations since the last one, [MIN_GAP_MS] apart,
-     * [MAX_FULL_PER_DAY] a day. Never in hands-free mode: closing it needs a tap.
+     * [MAX_FULL_PER_DAY] a day. Closing it needs a tap, so never during voice control, and only
+     * when the person touched the screen in the last [TOUCH_WINDOW_MS] ([lastTouch], see
+     * [RecentTouch]); someone using JARVIS by voice only never gets one.
      */
-    fun interstitialAllowed(handsFree: Boolean, adFree: Boolean, actionsSince: Int, lastShown: Long, shownToday: Int, now: Long): Boolean =
-        !handsFree && !adFree && actionsSince >= MIN_ACTIONS && shownToday < MAX_FULL_PER_DAY && now - lastShown >= MIN_GAP_MS
+    fun interstitialAllowed(handsFree: Boolean, adFree: Boolean, actionsSince: Int, lastShown: Long, shownToday: Int, now: Long, lastTouch: Long): Boolean =
+        !handsFree && !adFree && actionsSince >= MIN_ACTIONS && shownToday < MAX_FULL_PER_DAY && now - lastShown >= MIN_GAP_MS &&
+            lastTouch > 0 && now - lastTouch in 0..TOUCH_WINDOW_MS
 
     const val MIN_ACTIONS = 2
     const val MAX_FULL_PER_DAY = 2
+    const val TOUCH_WINDOW_MS = 90_000L
 }

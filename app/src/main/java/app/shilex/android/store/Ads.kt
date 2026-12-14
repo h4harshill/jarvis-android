@@ -107,7 +107,7 @@ object Ads {
         prefs.edit().putInt("actions", actions).apply()
         val now = System.currentTimeMillis()
         val allowed = canRequest.value && PassRules.interstitialAllowed(
-            handsFree, adFree, actions, prefs.getLong("full_last", 0), prefs.getInt("full_count", 0), now,
+            handsFree, adFree, actions, prefs.getLong("full_last", 0), prefs.getInt("full_count", 0), now, RecentTouch.last,
         )
         val ad = interstitial
         if (!allowed) return

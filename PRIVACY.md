@@ -12,7 +12,8 @@ the **GitHub APK** and the **Google Play** build. Where they differ, it says so.
 - **Usage statistics are off** until you turn them on. When on, they are a few counts sent to
   Google Analytics for Firebase, never what you say or what is on your screen.
 - Both editions show ads from Google AdMob: a small banner now and then on JARVIS's own Activity
-  page and, at most twice a day, a full-screen ad after a conversation ends on JARVIS's screen.
+  page and, at most twice a day, a full-screen ad after a conversation ends on JARVIS's screen,
+  only if you touched the screen just before (never when you use JARVIS by voice only).
   Never while it is listening or over other apps. The ad-free pass (Play build only) removes them.
 
 ## What stays on your phone

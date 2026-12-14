@@ -6,9 +6,9 @@ JARVIS keeps listening for the next command for the time they chose, until they 
 
 ## Upload file (0.2.2)
 
-- `dist-local/JARVIS-0.2.2-play.aab` (53.8 MB, not in git), built 14 Dec 2026 with
+- `dist-local/JARVIS-0.2.2-play.aab` (53.8 MB, not in git), built 14 Dec 2026 (with the touch rule for full-screen ads) with
   `:app:bundlePlayRelease`, versionName 0.2.2, versionCode 4, targetSdk 36.
-- SHA-256 `1db08c3f3641bad1ed923b37edfe41e98fa62a2fe85eaac4b7657083f6fce7d8`.
+- SHA-256 `ed1f4e022ff8a9f88c170e89360419865b021adb7893d492f4c88b28a2efa933`.
 - Signed with the JARVIS key (certificate SHA-256 `01:4C:15:BC:…:5C:3B`): use it as the **upload
   key** and let Play App Signing hold the app-signing key.
 - Native libraries (Vosk, echo canceller, AndroidX, JNA) are all 16 KB aligned (checked with
@@ -50,7 +50,7 @@ each link again before submitting. Nothing here is approval by Google.
 | 16 KB pages | Native libraries must be 16 KB aligned for apps targeting Android 15+. | ONNX Runtime removed in 0.2.2; every library in the 0.2.2 bundle has 16 KB (0x4000) LOAD alignment. |
 | Microphone FGS | A microphone foreground service can't be started from the background; needs a visible notification. | 0.2.2: started only after the user taps the mic (or starts JARVIS as the assistant), while a conversation or command turn is active, so the user can keep talking in other apps; stops when listening ends ("stop", time-out, or the notification). Nothing listens between requests and nothing starts at boot. Declare the microphone FGS in Play Console with a video. |
 | Play Billing | Library 8+ required for new apps/updates from 31 Aug 2026. Prepaid plans don't auto-renew; users top up. | Billing 8.3.0; one subscription product with a **prepaid 12-month base plan** (₹99). Pending purchases enabled for prepaid plans. |
-| Ads | Ads must not sit next to navigation or interactive controls, overlap content or mimic controls. | One adaptive banner, labelled "Ad", at the bottom of JARVIS's own Activity page; max 3 a day, 30 min apart. Full-screen ads: see "Ads change" below (max 2 a day, only on JARVIS's own screen after a conversation, never during a phone-control session). Never during listening, commands, confirmations, numbers or the lock screen. |
+| Ads | Ads must not sit next to navigation or interactive controls, overlap content or mimic controls. | One adaptive banner, labelled "Ad", at the bottom of JARVIS's own Activity page; max 3 a day, 30 min apart. Full-screen ads: see "Ads change" below (max 2 a day, only on JARVIS's own screen after a conversation, only if the person touched the screen in the last 90 s other than the tap that started listening, never during a phone-control session). Never during listening, commands, confirmations, numbers or the lock screen. |
 | Consent | EEA/UK consent via a certified CMP; Firebase consent mode. | Google UMP: consent info refreshed; the form is never forced on screen (no ads until answered); "Ad privacy choices" in Settings. Firebase collection off until the user opts in; ad storage/personalisation signals denied; advertising ID and SSAID collection off. |
 | External payments | Digital benefits must use Play Billing. | The UPI "Support" section is hidden in the Play build. |
 
