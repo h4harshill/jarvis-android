@@ -1,9 +1,29 @@
-# Google Play release notes for JARVIS 0.2.0
+# Google Play release notes for JARVIS 0.2.2
 
-> **Out of date since 0.2.2.** The wake word, hands-free mode, the floating orb, "display over
-> other apps" and routine learning were removed. Rewrite the listing, the Accessibility and
-> microphone-service declarations and the demo-video scripts below (no "Hey Jarvis"; the user taps
-> the mic) before the next Play upload.
+Updated 14 December 2026 for 0.2.2 (versionCode 4): no wake word, hands-free mode, floating orb,
+"display over other apps", talk over, wave to interrupt or routine learning. The user taps the mic;
+JARVIS keeps listening for the next command for the time they chose, until they say "stop".
+
+## Upload file (0.2.2)
+
+- `dist-local/JARVIS-0.2.2-play.aab` (53.8 MB, not in git), built 14 Dec 2026 with
+  `:app:bundlePlayRelease`, versionName 0.2.2, versionCode 4, targetSdk 36.
+- SHA-256 `1db08c3f3641bad1ed923b37edfe41e98fa62a2fe85eaac4b7657083f6fce7d8`.
+- Signed with the JARVIS key (certificate SHA-256 `01:4C:15:BC:…:5C:3B`): use it as the **upload
+  key** and let Play App Signing hold the app-signing key.
+- Native libraries (Vosk, echo canceller, AndroidX, JNA) are all 16 KB aligned (checked with
+  llvm-readelf). ONNX Runtime is gone.
+- Real AdMob IDs are built in (from `~/.gradle/gradle.properties`). `PURCHASE_VERIFY_URL` is not
+  set, so the ad-free pass Buy button stays hidden until the verification server exists.
+
+## Policy re-check (14 Dec 2026)
+
+- No new Accessibility or AI-agent rule since 28 Nov was found; the autonomous-action ban and the
+  declaration + prominent-disclosure rules below still apply
+  (https://support.google.com/googleplay/android-developer/answer/10964491).
+- Exact alarms: the app uses `SCHEDULE_EXACT_ALARM` (user-grantable, for reminders; falls back
+  to inexact if refused), not the restricted `USE_EXACT_ALARM`. If Play Console asks about exact
+  alarms, answer "reminders the user sets by voice".
 
 Prepared 28 November 2026 from the official pages below (read that day). Policies change; check
 each link again before submitting. Nothing here is approval by Google.
@@ -25,18 +45,18 @@ each link again before submitting. Nothing here is approval by Google.
 | Topic | Rule found | What the Play build does |
 |---|---|---|
 | AI and Accessibility | The API may not be used to let an app autonomously initiate, plan and execute actions; fixed, rule-based automation is allowed. | **Gemini cannot read or operate the screen** (no `ui_*`, ticket-booking or screen-reading tools; `open_app` doesn't return the screen; the instructions say so). Accessibility is used only for direct voice commands with fixed rules: back, home, scroll, "show numbers" + a number, grid squares, and pressing Play after the user asks for a song or video. The GitHub APK keeps the opt-in Gemini screen control. |
-| `isAccessibilityTool` | Only for apps whose core purpose is supporting people with disabilities; others need prominent disclosure and consent. | **Not set.** JARVIS's primary purpose is a general voice assistant; the hands-free mode alone doesn't make it an accessibility tool. A prominent disclosure (what is read, that it stays on the phone, what taps happen) is shown before the Accessibility settings open. Re-assess only if the app is repositioned as a disability tool; that is Google's call. |
+| `isAccessibilityTool` | Only for apps whose core purpose is supporting people with disabilities; others need prominent disclosure and consent. | **Not set.** JARVIS's primary purpose is a general voice assistant; voice navigation alone doesn't make it an accessibility tool. A prominent disclosure (what is read, that it stays on the phone, what taps happen) is shown before the Accessibility settings open. Re-assess only if the app is repositioned as a disability tool; that is Google's call. |
 | Target SDK | New apps and updates: Android 16 (API 36) from 31 Aug 2026. | `compileSdk`/`targetSdk` 36, AGP 8.13.2, Gradle 8.14.3, Kotlin 2.2.21. |
-| 16 KB pages | Native libraries must be 16 KB aligned for apps targeting Android 15+. | ONNX Runtime updated to 1.29.0; lint reports no 16 KB warnings. |
-| Microphone FGS | A microphone foreground service can't be started from the background; needs a visible notification. | Started while JARVIS is on screen or from the bound Accessibility service after reboot (worked on the test phone, Android 12; **verify on Android 14+**). Notification with "Turn off"; "Hey Jarvis, hands-free off" by voice. Declare the microphone FGS in Play Console with a video. |
+| 16 KB pages | Native libraries must be 16 KB aligned for apps targeting Android 15+. | ONNX Runtime removed in 0.2.2; every library in the 0.2.2 bundle has 16 KB (0x4000) LOAD alignment. |
+| Microphone FGS | A microphone foreground service can't be started from the background; needs a visible notification. | 0.2.2: started only after the user taps the mic (or starts JARVIS as the assistant), while a conversation or command turn is active, so the user can keep talking in other apps; stops when listening ends ("stop", time-out, or the notification). Nothing listens between requests and nothing starts at boot. Declare the microphone FGS in Play Console with a video. |
 | Play Billing | Library 8+ required for new apps/updates from 31 Aug 2026. Prepaid plans don't auto-renew; users top up. | Billing 8.3.0; one subscription product with a **prepaid 12-month base plan** (₹99). Pending purchases enabled for prepaid plans. |
-| Ads | Ads must not sit next to navigation or interactive controls, overlap content or mimic controls. | One adaptive banner, labelled "Ad", at the bottom of JARVIS's own Activity page; max 3 a day, 30 min apart; never during listening, commands, confirmations, numbers or the lock screen. No full-screen ads, nothing to close. |
+| Ads | Ads must not sit next to navigation or interactive controls, overlap content or mimic controls. | One adaptive banner, labelled "Ad", at the bottom of JARVIS's own Activity page; max 3 a day, 30 min apart. Full-screen ads: see "Ads change" below (max 2 a day, only on JARVIS's own screen after a conversation, never during a phone-control session). Never during listening, commands, confirmations, numbers or the lock screen. |
 | Consent | EEA/UK consent via a certified CMP; Firebase consent mode. | Google UMP: consent info refreshed; the form is never forced on screen (no ads until answered); "Ad privacy choices" in Settings. Firebase collection off until the user opts in; ad storage/personalisation signals denied; advertising ID and SSAID collection off. |
 | External payments | Digital benefits must use Play Billing. | The UPI "Support" section is hidden in the Play build. |
 
 ## How a direct command reaches a tap (traced)
 
-`WakeListener` (on-device Vosk) → `VoiceService.onWake` → `LocalTurn` (phone recogniser) →
+Mic tap → `LocalTurn` (phone recogniser or offline Vosk; `VoiceService` keeps it alive in other apps) →
 `LocalRouter`/`NavRouter`/`CommandWords` (pure rules) → `NavActions` → `NumberOverlay.pick` →
 `ControlService.click` → **`ActionGate.tap`** → `performAction`.
 Every tap, typed text and global action, from any route (voice numbers, grid, YouTube/music
@@ -98,40 +118,47 @@ and model output can't create an approval. Unit tests: `ActionGateTest`, `Number
 ## Drafts for Play Console
 
 ### Store listing
-- **Title:** JARVIS: Hands-free Voice Assistant
-- **Short description:** Use your phone by voice in English, Hindi and Indian languages. Hands-free.
+- **Title:** JARVIS: Voice Assistant in Hindi
+- **Short description:** Use your phone by voice in English, Hindi and Hinglish. Tap once, then talk.
 - **Full description:**
-  JARVIS lets you use your phone with your voice. Say "Hey Jarvis", then: open YouTube and play a
+  JARVIS lets you use your phone with your voice. Tap the mic once, then: open YouTube and play a
   video, go back, go home, scroll down, or say "show numbers" and pick any button by its number.
-  It understands English, Hindi and Hinglish, and navigation words in Gujarati, Marathi, Bengali,
-  Tamil, Telugu, Kannada, Malayalam, Punjabi and Urdu.
-  - Hands-free mode: the wake word works in every app and comes back after each command.
-  - Private by design: the wake word, voice navigation and simple commands run on your phone.
+  It keeps listening for your next command for as long as you choose, until you say "stop".
+  It understands English, Hindi and Hinglish ("नंबर दिखाओ", "पाँच दबाओ", "वापस जाओ"), and
+  navigation words in Gujarati, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Urdu.
+  - "What did I miss?": who wrote, what it says and what you might do next.
+  - Private by design: voice navigation and simple commands run on your phone.
   - Ask anything else with your own Google Gemini key (optional).
   - Safe: Send, Call, Delete and Book always wait for a person to tap Allow; JARVIS never pays,
     never types passwords, PINs or codes, and never unlocks your phone.
-  - All accessibility features are free. An occasional small ad can be removed with a ₹99 pass
-    for 12 months (no automatic renewal).
-- **Category:** Tools (or Productivity). **Contains ads:** Yes. **In-app purchases:** Yes.
+  - All voice features are free. Occasional ads can be removed with a ₹99 pass for 12 months
+    (no automatic renewal), once the pass is switched on.
+- **Category:** Tools (or Productivity). **Contains ads:** Yes. **In-app purchases:** Yes (only
+  list it once the pass is live).
 
 ### Accessibility declaration (Permissions declaration form)
-- Core feature using the API: hands-free voice navigation. The user says a command; JARVIS
-  performs that one action with Android's Accessibility API: global Back/Home, scroll, and tapping
-  the control the user picked by its on-screen number (or a numbered grid square). It reads which
-  controls are on screen to place the numbers; this stays on the device, isn't stored or sent.
+- Core feature using the API: voice navigation. After tapping the mic the user says a command;
+  JARVIS performs that one action with Android's Accessibility API: global Back/Home, scroll, and
+  tapping the control the user picked by its on-screen number (or a numbered grid square). It
+  reads which controls are on screen to place the numbers; this stays on the device, isn't stored
+  or sent.
 - No autonomous actions: no AI model chooses or performs taps; each action follows a fixed rule
   from the user's own command. Risky actions (send, call, delete, book) require a physical tap on
   Allow; payments, passwords and protected apps are refused.
 - `isAccessibilityTool`: not declared.
-- **Demo video (≤ 2 min):** show the disclosure screen and turning the service on; "Hey Jarvis,
-  open YouTube and play a video"; "Hey Jarvis, go back"; "Hey Jarvis, show numbers" → "number
-  three"; a Send button showing the Allow card and "Hey Jarvis, cancel"; the Settings app being
-  refused; "Hey Jarvis, hands-free off" removing the notification.
+- **Demo video (≤ 2 min):** show the "Phone control" disclosure screen and turning the service on;
+  tap the mic → "open YouTube" → "show numbers" → "tap 3" → "scroll down" → "go back"; a Send
+  button showing the Allow card, then "cancel"; the Settings app being refused; "stop" ending
+  listening.
 
 ### Foreground service (microphone) declaration
-Purpose: listen for the wake phrase on the device while the user is in other apps, after the
-user turns on Hands-free mode or the wake word. Visible notification with Turn off; stopping by
-voice. Demo video: turn on hands-free, show the notification, say the phrase from YouTube.
+Purpose: after the user taps the mic, keep hearing their follow-up commands while they are in
+another app (for example YouTube), for the time they chose in "Wait for my next command". It
+starts only from a user tap or the assistant gesture, shows the "JARVIS is listening"
+notification, and stops when the user says "stop", the time runs out, or they tap Stop on the
+notification. Nothing listens between requests. Demo video: tap the mic, say "open YouTube",
+show the notification while YouTube is open, say "scroll down", then "stop" and show the
+notification gone.
 
 ### Data safety form (Play build)
 - **Collected:** App activity → App interactions (command type, success, coarse duration) and
@@ -140,7 +167,7 @@ voice. Demo video: turn on hands-free, show the notification, say the phrase fro
   (diagnostics: none sent). Purpose: analytics; advertising (AdMob); app functionality (purchase
   verification).
 - **Shared:** advertising ID and device data with Google AdMob for ads.
-- **Voice / audio:** processed on device for the wake word and commands; sent to Google Gemini
+- **Voice / audio:** processed on device for commands; sent to Google Gemini
   only when the user uses Gemini with their own key (disclose under Audio → Voice or sound
   recordings: "processed ephemerally, not stored by the developer"), and to the phone's speech
   service only if the user enables it.
@@ -148,16 +175,18 @@ voice. Demo video: turn on hands-free, show the notification, say the phrase fro
   **Deletion:** data on device deleted on uninstall; Analytics reset when statistics are turned off.
 
 ### Ads declaration
-Contains ads: Yes (AdMob banner on one in-app page; none in voice flows or overlays).
+Contains ads: Yes (AdMob banner on one in-app page and at most two full-screen ads a day on
+JARVIS's own screen after a conversation; none in voice flows or over other apps). Advertising ID:
+yes, used by AdMob for ads.
 
 ### Content rating (IARC questionnaire)
 Utility/assistant app; no violence, sexual content, gambling or user-generated content shared
 publicly; shares location: no; digital purchases: yes. Expected rating: Everyone / 3+.
 
 ### Reviewer access (App access)
-"No login needed. Hands-free and voice navigation work without a key: Settings → Hands-free mode
-→ on; Settings → Phone control → Turn on. Say 'Hey Jarvis', wait for the beep, then 'go back',
-'show numbers', 'number two'. For Gemini questions, use this test key (restricted, temporary):
+"No login needed. Voice navigation works without a key: Settings → Permissions → Phone control →
+Turn on. Then tap the mic on Home, wait for the beep, and say 'open YouTube', 'show numbers',
+'tap 2', 'go back'. Say 'stop' to end listening. For Gemini questions, use this test key (restricted, temporary):
 <paste reviewer key>. Ad-free pass: license testers can buy the ₹99 prepaid plan in test mode."
 
 ## Licensing to sort out before a monetised release
@@ -166,8 +195,7 @@ publicly; shares location: no; digital purchases: yes. Expected rating: Everyone
   paid pass is commercial: buy an Open-Meteo plan or switch provider before release.
 - **GPL-3.0 + Google SDKs**: you own the copyright, so you can ship the Play build with Google's
   proprietary SDKs. If outside contributors' GPL code is ever merged, get their agreement first.
-- **Wake word**: release builds use the Apache-2.0 Vosk model; the non-commercial openWakeWord
-  model must stay out of every release.
+- **Wake word**: removed in 0.2.2; nothing from openWakeWord is in any build.
 
 ## Needs Google's judgment
 
@@ -183,7 +211,7 @@ publicly; shares location: no; digital purchases: yes. Expected rating: Everyone
   (support.google.com/admob/answer/9363762, /9776740).
 - Full-screen (interstitial): preloaded; shown only right after a conversation ends while
   JARVIS's screen is in front; at least 2 conversations apart, 30 min apart, 2 a day; never in
-  hands-free mode (on the test phone the Back key did not close it, only the ✕ did), never for
+  a phone-control session (on the test phone the Back key did not close it, only the ✕ did), never for
   pass holders. AdMob guidance: natural breaks, no more than one per two user actions
   (support.google.com/admob/answer/6066980).
 - Fixed: Google's consent check (UMP) was never called, so `canRequestAds()` stayed false and no
@@ -200,7 +228,7 @@ publicly; shares location: no; digital purchases: yes. Expected rating: Everyone
   within 60 s). Unlocked calls still open the dialer. `android.hardware.telephony` is declared not
   required. Play: CALL_PHONE is a normal runtime permission (not the restricted SMS/Call Log group);
   mention it in the store listing and Data safety (no data collected by it).
-- Lock-screen use (`control/LockedUse`): on by default, Settings → Lock screen. Only safe tools and
+- Lock-screen use (`control/LockedUse`): always on since 0.2.2 (the Settings switch is gone). Only safe tools and
   confirmed calls; everything personal answers "unlock first"; habits are not sent to Gemini.
-- Typed requests (Home "Type to JARVIS", the orb's box) go through the phone's command path first
+- Typed requests (Home "Type to JARVIS") go through the phone's command path first
   (`LocalTurn.typed`), so phone commands work offline and without a key.
