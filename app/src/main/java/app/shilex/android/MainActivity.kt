@@ -95,14 +95,22 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Opened as the phone's digital assistant (long-press / corner swipe): start listening
-     * straight away, as long as the mic is already allowed and a key is saved.
+     * Opened as the phone's digital assistant (holding the power or Home button, or a corner
+     * swipe), or opened at all with "Listen as soon as it opens" on (Samsung's side key "Open
+     * app" is a normal launch): start listening straight away, as the mic button does. Phone
+     * commands need no Gemini key. Only if the mic is already allowed.
      */
     private fun listenIfAsked(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_ASSIST) return
+        val assist = intent?.action == Intent.ACTION_ASSIST
+        val launched = intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+        if (!assist && !(launched && app.shilex.android.data.Settings(this).listenOnOpen)) return
+        listenNow(if (assist) "opened as assistant" else "opened with listen-on-open")
+    }
+
+    private fun listenNow(why: String) {
         val micAllowed = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        Diag.i("session: opened as assistant (mic allowed=$micAllowed)")
-        if (!micAllowed || !assistant.state.value.hasKey) return
+        Diag.i("session: $why (mic allowed=$micAllowed)")
+        if (!micAllowed) return
         // Never listen on a locked phone: whoever holds it could use the assistant.
         val keyguard = getSystemService(KeyguardManager::class.java)
         if (!keyguard.isKeyguardLocked) {

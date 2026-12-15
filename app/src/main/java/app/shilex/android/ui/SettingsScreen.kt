@@ -59,7 +59,7 @@ fun SettingsScreen(assistant: AssistantViewModel) {
                     TextButton(onClick = { assistant.addingKey = true }) { Text("Add") }
                 }
             }
-            InfoRow("Open with the Home button", "Make ${Branding.ASSISTANT_NAME} open when you hold Home or swipe up from a bottom corner.") {
+            InfoRow("Open with the Home button", "Make ${Branding.ASSISTANT_NAME} your assistant app. Holding Home or swiping up from a bottom corner then opens it, listening.") {
                 TextButton(onClick = { open(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS) }) { Text("Open") }
             }
         }

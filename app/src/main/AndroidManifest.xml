@@ -24,6 +24,10 @@
 
     <!-- Apps Shilex hands work to (Android 11+ hides other apps unless listed). -->
     <queries>
+        <!-- Samsung's side-key settings, for Settings → "Open with the power button". -->
+        <intent>
+            <action android:name="com.samsung.android.intent.action.SIDE_KEY_SETTINGS" />
+        </intent>
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.spotify.music" />
         <intent>

@@ -44,6 +44,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("network_speech", false)
         set(value) = prefs.edit().putBoolean("network_speech", value).apply()
 
+    /**
+     * Start listening whenever the app is opened from its icon or a button shortcut (Samsung's
+     * side key "Open app"), not only from the assistant gesture. Off by default.
+     */
+    var listenOnOpen: Boolean
+        get() = prefs.getBoolean("listen_on_open", false)
+        set(value) = prefs.edit().putBoolean("listen_on_open", value).apply()
+
     /** Opt-in spoken notification briefings ([app.shilex.android.notify.Briefer]). */
     var briefingOn: Boolean
         get() = prefs.getBoolean("briefing_on", false)
