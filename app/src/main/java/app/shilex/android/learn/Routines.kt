@@ -9,18 +9,18 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * "Learn my routines" (opt-in): what JARVIS may do for the user without being asked, and the
+ * "Learn my routines" (opt-in): what Shilex may do for the user without being asked, and the
  * phrases the user taught it. Kept in one small file on the phone. Only structured facts are
  * stored: command kinds ("numbers"), app names ("youtube"), session numbers and times. Never
  * screen text, notifications, messages, contacts, typed or dictated text, audio or transcripts;
  * a phrase of the user's own is stored only after they confirmed it.
  *
  * A routine is offered after the same follow-up succeeded in at least [MIN_SESSIONS] separate
- * sessions and is the usual follow-up there ([USUAL]). Only reversible JARVIS preferences can be
- * routines ([AUTO]: showing the numbers), and only after opening an app through JARVIS.
+ * sessions and is the usual follow-up there ([USUAL]). Only reversible Shilex preferences can be
+ * routines ([AUTO]: showing the numbers), and only after opening an app through Shilex.
  */
 class Routines(private val file: File, private val clock: () -> Long = System::currentTimeMillis) {
-    /** An approved routine: after JARVIS opens [app], it does [action] (a [RoutineKeys] key). */
+    /** An approved routine: after Shilex opens [app], it does [action] (a [RoutineKeys] key). */
     data class Routine(val app: String, val action: String)
 
     private val contexts = mutableMapOf<String, MutableSet<Long>>() // "open:youtube" → sessions
@@ -80,7 +80,7 @@ class Routines(private val file: File, private val clock: () -> Long = System::c
         save()
     }
 
-    /** What to do after JARVIS opened [app] at the user's request, or null. */
+    /** What to do after Shilex opened [app] at the user's request, or null. */
     @Synchronized
     fun after(app: String): Routine? = routines.firstOrNull { it.app == app.lowercase() }
 
@@ -160,7 +160,7 @@ class Routines(private val file: File, private val clock: () -> Long = System::c
         const val USUAL = 0.6
         const val KEEP_SESSIONS = 20
         const val ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000L
-        /** What a routine may do by itself: reversible JARVIS preferences only. */
+        /** What a routine may do by itself: reversible Shilex preferences only. */
         val AUTO = listOf("numbers")
 
         @Volatile private var instance: Routines? = null

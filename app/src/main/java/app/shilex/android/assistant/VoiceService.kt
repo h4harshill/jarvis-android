@@ -32,7 +32,7 @@ import app.shilex.android.data.Network
 import app.shilex.android.local.LocalTurn
 
 /**
- * Keeps JARVIS running while the user is in other apps during a conversation or a phone-command
+ * Keeps Shilex running while the user is in other apps during a conversation or a phone-command
  * turn, with the notification Android requires. Between requests it stops: nothing listens.
  */
 class VoiceService : Service() {
@@ -158,7 +158,7 @@ class VoiceService : Service() {
 
         /**
          * Beep loudness on ToneGenerator's 0-100 scale (0.5 dB a step): 39 is 30% of the old 60,
-         * to match JARVIS's quieter voice ([app.shilex.android.audio.VoiceVolume]).
+         * to match Shilex's quieter voice ([app.shilex.android.audio.VoiceVolume]).
          */
         private const val TONE_LEVEL = 39
 

@@ -1,5 +1,6 @@
 package app.shilex.android.ui
 
+import app.shilex.android.Branding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +19,8 @@ fun VoiceControlSection() {
         InfoRow("Phone commands", "Tap the mic and say \"Open YouTube.\"")
         ListenTimeRow()
         SwitchRow(
-            "Use phone's speech service",
-            "Use your phone's built-in speech recognition for voice commands.",
+            "Phone's speech engine",
+            "Try this if ${Branding.ASSISTANT_NAME} often mishears you. Your commands may then go to Google (or your phone maker) to be understood.",
             networkOn,
         ) {
             networkOn = it

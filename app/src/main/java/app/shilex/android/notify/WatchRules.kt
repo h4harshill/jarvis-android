@@ -4,7 +4,7 @@ package app.shilex.android.notify
  * When "watch my messages" speaks up, biased to silence: only a person's message or missed
  * call, or a link from an unknown number; never the same person twice within [SAME_PERSON_MS],
  * never twice within [GAP_MS], never on a silent phone or while the user is already talking to
- * JARVIS. It says who and where, never what: the words stay on screen for the user alone.
+ * Shilex. It says who and where, never what: the words stay on screen for the user alone.
  * Pure, so it is unit-tested.
  */
 class WatchRules {

@@ -9,7 +9,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * What JARVIS learns about how this user uses it, kept only on the phone (app storage, no
+ * What Shilex learns about how this user uses it, kept only on the phone (app storage, no
  * backup, never sent except as the short summary Gemini gets when a conversation starts):
  *
  * - how often each phone command is used, and at what hour, for Home's quick actions;

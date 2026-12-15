@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * An active voice-control session: (no longer started now that the wake word is gone) on an unlocked phone until "Jarvis off",
+ * An active voice-control session: (no longer started now that the wake word is gone) on an unlocked phone until "Shilex off",
  * the power button, or the service stopping. While it lasts the display stays awake (the visible
- * "JARVIS active" chip, [ActiveIndicator], and JARVIS's own screen) so the user can look, think and
+ * "Shilex active" chip, [ActiveIndicator], and Shilex's own screen) so the user can look, think and
  * give the next command; pauses, app switches and recognition timeouts don't end it. Idle
  * wake-word standby uses the phone's normal display timeout. Held in memory only: a restarted
  * process starts in standby.

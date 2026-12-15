@@ -35,20 +35,20 @@ fun <T> ChoiceRow(title: String, detail: String, choices: List<Pair<T, String>>,
     }
 }
 
-/** Settings rows: Gemini's voice, how loud JARVIS speaks, and the listening sign. */
+/** Settings rows: Gemini's voice, how loud Shilex speaks, and the listening sign. */
 @Composable
 fun VoiceRows() {
     val context = LocalContext.current
     val prefs = remember { AppSettings(context) }
     ChoiceRow(
         "${Branding.ASSISTANT_NAME}'s voice",
-        "The voice for answers from Gemini. Applies to the next conversation. Short replies on the phone use the phone's own voice.",
+        "The voice ${Branding.ASSISTANT_NAME} uses for longer answers. Short replies use the phone's voice.",
         GEMINI_VOICES,
         prefs.voice.takeIf { v -> GEMINI_VOICES.any { it.first == v } } ?: "Puck",
     ) { prefs.voice = it }
     ChoiceRow(
-        "Listening indicator",
-        "What shows at the top of the screen while ${Branding.ASSISTANT_NAME} listens in other apps. Off hides it; listening still works.",
+        "Listening sign",
+        "The sign at the top of the screen while ${Branding.ASSISTANT_NAME} listens in other apps.",
         listOf(AppSettings.SIGN_SMALL to "Small", AppSettings.SIGN_BIG to "Big", AppSettings.SIGN_OFF to "Off"),
         prefs.listeningSign,
     ) { prefs.listeningSign = it }

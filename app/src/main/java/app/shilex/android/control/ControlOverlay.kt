@@ -25,9 +25,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * JARVIS's own on-screen controls while it uses the phone: the listening sign and the
+ * Shilex's own on-screen controls while it uses the phone: the listening sign and the
  * Allow / Cancel card for risky taps. Only a real finger can press them;
- * ui_click never touches JARVIS's own windows.
+ * ui_click never touches Shilex's own windows.
  */
 class ControlOverlay(private val service: AccessibilityService) {
     private val windows = service.getSystemService(WindowManager::class.java)
@@ -44,7 +44,7 @@ class ControlOverlay(private val service: AccessibilityService) {
     @Volatile var stopped = false
 
     /**
-     * The "JARVIS is using your phone · Stop" strip was removed at the user's request. Saying
+     * The "Shilex is using your phone · Stop" strip was removed at the user's request. Saying
      * "stop" or the notification's Stop still ends a session; risky taps still need the Allow card.
      */
     fun showActive() = Unit
@@ -52,7 +52,7 @@ class ControlOverlay(private val service: AccessibilityService) {
     private var listening: View? = null
 
     /**
-     * The hands-free listening sign while JARVIS hears a command, as chosen in Settings: a small
+     * The hands-free listening sign while Shilex hears a command, as chosen in Settings: a small
      * dark chip at the top (default), the big yellow pill, or nothing. Touches pass through it;
      * it is not part of any numbered target list.
      */
@@ -218,7 +218,7 @@ class ControlOverlay(private val service: AccessibilityService) {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            // Keeps the screen on while JARVIS works in an app or waits for Allow, so the phone
+            // Keeps the screen on while Shilex works in an app or waits for Allow, so the phone
             // doesn't lock halfway through a task (a 30 s screen timeout ends a ticket booking).
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,

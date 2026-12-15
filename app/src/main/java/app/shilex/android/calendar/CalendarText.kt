@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-/** One calendar entry as JARVIS reads it from the phone's calendar. */
+/** One calendar entry as Shilex reads it from the phone's calendar. */
 data class CalEvent(
     val id: Long,
     val title: String,

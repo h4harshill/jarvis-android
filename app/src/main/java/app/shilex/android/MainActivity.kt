@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         runCatching { app.shilex.android.store.Store.updateConsent(this) }
         watchForBreaks()
         // During a voice-control session this screen keeps the display on while it's visible
-        // (in other apps the "JARVIS active" chip does it); standby uses the normal timeout.
+        // (in other apps the "Shilex active" chip does it); standby uses the normal timeout.
         lifecycleScope.launch {
             app.shilex.android.control.ControlSession.active.collect { on ->
                 if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

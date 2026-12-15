@@ -10,7 +10,7 @@ import app.shilex.android.audio.VoiceVolume
 import java.util.Locale
 
 /**
- * The phone's own voice for [LocalTurn]'s short replies and notices, at JARVIS's voice volume.
+ * The phone's own voice for [LocalTurn]'s short replies and notices, at Shilex's voice volume.
  * [onReplyDone] runs on the main thread when a reply has been spoken (or failed).
  */
 class ReplyVoice(private val context: Context, private val main: Handler, private val onReplyDone: () -> Unit) {

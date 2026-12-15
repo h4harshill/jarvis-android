@@ -12,7 +12,7 @@ object BriefingTalk {
 
     fun match(raw: String, inBriefing: Boolean): Ask? {
         val s = app.shilex.android.local.HindiWords.latin(raw).lowercase().replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
-            .removePrefix("hey ").removePrefix("ok ").removePrefix("jarvis ").trim()
+            .removePrefix("hey ").removePrefix("ok ").removePrefix("shilex ").trim()
         if (BRIEF.matches(s)) return Ask.Brief()
         (BRIEF_APP.matchEntire(s) ?: BRIEF_APP_HI.matchEntire(s))?.groupValues?.get(1)?.trim()
             ?.takeIf { it !in setOf("my", "all", "the", "new", "sab", "mere") }?.let { return Ask.Brief(it) }

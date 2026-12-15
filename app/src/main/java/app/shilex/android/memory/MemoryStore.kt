@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Notes and routines in JARVIS's private storage on this phone. Never backed up or moved to
+ * Notes and routines in Shilex's private storage on this phone. Never backed up or moved to
  * another device (see data_extraction_rules.xml); a note reaches Gemini only when recalled.
  */
 class MemoryStore(context: Context) {

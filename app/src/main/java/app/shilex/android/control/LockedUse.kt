@@ -4,7 +4,7 @@ import android.content.Context
 import app.shilex.android.local.LocalCommand
 
 /**
- * What anyone may ask JARVIS while the phone is locked. The wake phrase proves nothing about
+ * What anyone may ask Shilex while the phone is locked. The wake phrase proves nothing about
  * who is speaking, so a locked phone allows only what is safe for a stranger to do: the time,
  * weather, battery, flashlight, volume, music controls, alarms and timers, general questions,
  * and phone calls to the user's contacts (always confirmed by voice first). Nothing personal is

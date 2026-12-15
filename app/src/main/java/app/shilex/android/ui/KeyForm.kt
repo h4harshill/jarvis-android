@@ -36,8 +36,8 @@ fun KeyForm(onSave: suspend (String) -> String?) {
 
     Column {
         Text(
-            "Keys are made in Google AI Studio. The free tier has usage limits; paid use is billed to your Google account. " +
-                "The key is checked with Google, then kept encrypted on this phone.",
+            "Get a free key from Google AI Studio. The free key has daily limits. " +
+                "We check it with Google, then save it locked on this phone.",
             style = MaterialTheme.typography.bodyMedium,
             color = Muted,
         )

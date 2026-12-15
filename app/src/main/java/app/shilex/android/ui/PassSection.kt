@@ -35,12 +35,11 @@ fun PassSection(assistant: AssistantViewModel) {
             InfoRow(
                 "Ad-free pass",
                 message ?: pass.status.ifEmpty {
-                    "${Branding.ASSISTANT_NAME} shows an occasional small ad on its Activity page and, at most twice a day, a " +
-                        "full-screen ad after a conversation ends on its screen. Never while it listens or works, and never " +
-                        "during voice control. Every accessibility feature is free. " +
+                    "${Branding.ASSISTANT_NAME} shows a small ad sometimes on the Activity page, and at most 2 full-screen ads a day. " +
+                        "Never while it listens or works, and never when you use it only by voice. Every feature stays free. " +
                         if (app.shilex.android.BuildConfig.PLAY_BILLING) {
-                            "The pass removes ads for 12 months" + (pass.price?.let { " for $it" } ?: "") +
-                                ", paid once; it never renews or charges by itself."
+                            "The pass removes all ads for 12 months" + (pass.price?.let { " for $it" } ?: "") +
+                                ". You pay once. It never renews or charges you again."
                         } else {
                             "The ad-free pass is sold in the Google Play version."
                         }
@@ -53,7 +52,7 @@ fun PassSection(assistant: AssistantViewModel) {
                 }
             }
             if (Store.privacyOptionsRequired(context)) {
-                InfoRow("Ad privacy choices", "Change what you agreed to for ads.") {
+                InfoRow("Ad privacy choices", "Change your ad choices.") {
                     TextButton(onClick = { context.activity()?.let(Store::showPrivacyOptions) }) { Text("Open") }
                 }
             }
@@ -63,9 +62,8 @@ fun PassSection(assistant: AssistantViewModel) {
         var consent by remember { mutableStateOf(assistant.analyticsConsent) }
         SwitchRow(
             "Share anonymous usage counts",
-            (if (consent == true) "On. " else "Off until you turn it on. ") + "Sends to Google Analytics for Firebase only which kind of command ran (e.g. \"Back\"), " +
-                "whether it worked and roughly how long it took, plus app opens and verified pass purchases. Never your voice, " +
-                "words, contacts, messages, screen contents or keys.",
+            (if (consent == true) "On. " else "Off until you turn it on. ") + "Sends Google (Firebase) only which command ran (like \"Back\"), if it worked and how long it took, " +
+                "plus app opens and pass purchases. Never your voice, words, contacts, messages, screen or keys.",
             consent == true,
         ) {
             consent = it

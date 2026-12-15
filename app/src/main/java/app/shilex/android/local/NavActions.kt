@@ -76,18 +76,18 @@ class NavActions(private val context: Context) {
     }
 
     /**
-     * "Turn off Jarvis": screen control ends (the display times out normally again), command
+     * "Turn off Shilex": screen control ends (the display times out normally again), command
      * listening and any Gemini audio close.
      */
     private fun turnOff(): LocalResult {
         ControlSession.end("turned off by voice")
         ControlService.instance?.numbers?.hide()
         app.shilex.android.assistant.VoiceSession.get(context).stop("turned off by voice")
-        Diag.i("hands-free: Jarvis off by voice")
-        return LocalResult("Jarvis off.")
+        Diag.i("hands-free: turned off by voice")
+        return LocalResult("${app.shilex.android.Branding.ASSISTANT_NAME} off.")
     }
 
-    /** "Microphone off": everything listening stops, as "Jarvis off". */
+    /** "Microphone off": everything listening stops, as "Shilex off". */
     private fun handsFreeOff(): LocalResult {
         ControlSession.end("microphone off by voice")
         app.shilex.android.assistant.VoiceSession.get(context).stop("microphone off by voice")

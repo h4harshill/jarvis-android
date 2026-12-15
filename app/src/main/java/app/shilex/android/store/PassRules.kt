@@ -67,7 +67,7 @@ object PassRules {
      * at least [MIN_ACTIONS] finished conversations since the last one, [MIN_GAP_MS] apart,
      * [MAX_FULL_PER_DAY] a day. Closing it needs a tap, so never during voice control, and only
      * when the person touched the screen in the last [TOUCH_WINDOW_MS] ([lastTouch], see
-     * [RecentTouch]); someone using JARVIS by voice only never gets one.
+     * [RecentTouch]); someone using Shilex by voice only never gets one.
      */
     fun interstitialAllowed(handsFree: Boolean, adFree: Boolean, actionsSince: Int, lastShown: Long, shownToday: Int, now: Long, lastTouch: Long): Boolean =
         !handsFree && !adFree && actionsSince >= MIN_ACTIONS && shownToday < MAX_FULL_PER_DAY && now - lastShown >= MIN_GAP_MS &&

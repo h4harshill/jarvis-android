@@ -10,8 +10,8 @@ import app.shilex.android.learn.Routines
 
 /**
  * "Learn my routines" inside a local turn ([LocalTurn]): watches the user's own successful
- * commands (only while learning is on and JARVIS is listening), asks one question at a natural
- * pause, runs approved routines, and answers questions about them. JARVIS's own automatic actions
+ * commands (only while learning is on and Shilex is listening), asks one question at a natural
+ * pause, runs approved routines, and answers questions about them. Shilex's own automatic actions
  * are never observed, so it can't teach itself. Every action still goes through [LocalActions]
  * and so through the action policy.
  */
@@ -29,7 +29,7 @@ class Personal(private val context: Context, private val main: Handler, private 
         data class Phrase(val phrase: String, val command: LocalCommand) : Question
     }
 
-    /** "Hey Jarvis": a new session for counting. */
+    /** "Hey Shilex": a new session for counting. */
     fun newSession() {
         session = SystemClock.elapsedRealtime()
         previous = null

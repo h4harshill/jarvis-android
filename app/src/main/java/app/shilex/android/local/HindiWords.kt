@@ -43,7 +43,7 @@ object HindiWords {
 
     /** Devanagari digits and words → Latin; everything else unchanged. */
     fun latin(text: String): String {
-        val s = CommandWords.latinDigits(text)
+        val s = app.shilex.android.Branding.callName(CommandWords.latinDigits(text))
         return s.split(Regex("\\s+")).joinToString(" ") { word ->
             val bare = word.trim('।', ',', '.', '?', '!')
             when {

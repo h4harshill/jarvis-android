@@ -16,7 +16,7 @@ import app.shilex.android.R
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-/** JARVIS's own reminders: a notification at the time, kept across restarts. */
+/** Shilex's own reminders: a notification at the time, kept across restarts. */
 class Reminders(private val context: Context) {
     private val prefs = context.getSharedPreferences("reminders", Context.MODE_PRIVATE)
     private val alarms = context.getSystemService(AlarmManager::class.java)

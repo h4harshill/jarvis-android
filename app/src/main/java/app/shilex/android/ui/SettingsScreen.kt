@@ -48,18 +48,18 @@ fun SettingsScreen(assistant: AssistantViewModel) {
         Section("Gemini") {
             val state by assistant.state.collectAsStateWithLifecycle()
             if (state.hasKey) {
-                InfoRow("API key", "Your own key, encrypted with Android Keystore on this phone. Used only for requests the phone can't handle. Gemini usage counts against your key's limits.") {
+                InfoRow("API key", "Saved and locked on this phone. Used only for questions the phone can't answer itself. Use counts toward your key's free limit.") {
                     TextButton(onClick = {
                         assistant.forgetKey()
                         assistant.addingKey = true
                     }) { Text("Replace") }
                 }
             } else {
-                InfoRow("API key", "Not added. Voice navigation and phone commands work without it; questions and messages need your own Gemini key.") {
+                InfoRow("API key", "Not added. Phone commands work without it. For questions and messages, add your free Gemini key.") {
                     TextButton(onClick = { assistant.addingKey = true }) { Text("Add") }
                 }
             }
-            InfoRow("Default assistant", "Long-press Home or swipe from a corner to talk.") {
+            InfoRow("Open with the Home button", "Make ${Branding.ASSISTANT_NAME} open when you hold Home or swipe up from a bottom corner.") {
                 TextButton(onClick = { open(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS) }) { Text("Open") }
             }
         }
@@ -75,19 +75,18 @@ fun SettingsScreen(assistant: AssistantViewModel) {
 
         Section("Permissions") {
             ControlCard(Modifier.padding(vertical = 8.dp), showWhenOn = true)
-            InfoRow("Background running", if (batteryExempt) "Allowed. A conversation keeps going in other apps." else "The phone may cut a conversation short in other apps to save battery. Allow ${Branding.ASSISTANT_NAME} under Battery → Unrestricted.") {
+            InfoRow("Work in other apps", if (batteryExempt) "Allowed. ${Branding.ASSISTANT_NAME} keeps working when you switch apps." else "To save battery, the phone may stop ${Branding.ASSISTANT_NAME} in other apps. Fix: Battery → Unrestricted.") {
                 TextButton(onClick = { open(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) }) { Text("Open") }
             }
         }
 
         Section("Privacy") {
             InfoRow(
-                "What leaves the phone",
-                "Local commands and voice navigation stay on this phone. Gemini gets only requests the phone can't handle: " +
-                    "then your voice (or typed words), and the screen only when you ask about it, go to Google's Gemini API with your own key. " +
-                    "Nothing is recorded. The diagnostic log keeps timings and states, never your words.",
+                "Your privacy",
+                "Phone commands stay on this phone. Only questions the phone can't answer go to Google Gemini, with your key: " +
+                    "your voice or typed words, and your screen only if you ask about it. Nothing is recorded, and your words are never saved in logs.",
             )
-            InfoRow("Standby", "Between requests nothing listens and Gemini is disconnected.")
+            InfoRow("When you're not talking", "When you're not talking to it, nothing listens and nothing is sent.")
             val memory = remember { MemoryStore(context) }
             var notes by remember { mutableStateOf(memory.notes().size) }
             LifecycleResumeEffect(Unit) {
@@ -96,7 +95,7 @@ fun SettingsScreen(assistant: AssistantViewModel) {
             }
             InfoRow(
                 "What ${Branding.ASSISTANT_NAME} remembers",
-                "${if (notes == 1) "1 note" else "$notes notes"} you asked it to remember, kept on this phone only. Gemini sees one only when you ask about it.",
+                "${if (notes == 1) "1 note" else "$notes notes"} you asked it to remember. Kept only on this phone.",
             ) {
                 if (notes > 0) TextButton(onClick = { memory.clearNotes().also { notes = 0 } }) { Text("Forget all") }
             }

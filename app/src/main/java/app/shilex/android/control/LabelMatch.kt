@@ -3,7 +3,7 @@ package app.shilex.android.control
 /**
  * "Tap Subscribe": which visible controls the spoken label means. Exact label first, then a
  * label that starts with the spoken words, then one that contains them as whole words; the first
- * tier with any match wins. More than one match is ambiguous: the user picks by number, JARVIS
+ * tier with any match wins. More than one match is ambiguous: the user picks by number, Shilex
  * never guesses. Pure; unit-tested.
  */
 object LabelMatch {

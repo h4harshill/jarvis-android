@@ -5,7 +5,7 @@ package app.shilex.android.control
  * categories as desktop (tools/builtin/ui_targets.py), plus Hindi words and calls.
  */
 object ControlRules {
-    /** Apps JARVIS never reads or touches: money, passwords, its own screens, app installs. */
+    /** Apps Shilex never reads or touches: money, passwords, its own screens, app installs. */
     private val BLOCKED_PACKAGES = setOf(
         "app.shilex.android",
         "com.android.settings", // phone settings get their own tools; keeps Accessibility off-limits
@@ -20,7 +20,7 @@ object ControlRules {
     private val BLOCKED_WORDS = Regex("bank|upi|wallet|password|authenticator|vault", RegexOption.IGNORE_CASE)
 
     fun blocked(packageName: String): Boolean =
-        // JARVIS's own app is never operated, except its practice screen while it's in front.
+        // Shilex's own app is never operated, except its practice screen while it's in front.
         (packageName in BLOCKED_PACKAGES && !(packageName == OWN && Practice.active)) || BLOCKED_WORDS.containsMatchIn(packageName)
 
     private const val OWN = "app.shilex.android"

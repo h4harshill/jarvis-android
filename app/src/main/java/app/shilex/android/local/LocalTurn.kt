@@ -197,7 +197,7 @@ class LocalTurn private constructor(private val context: Context) {
 
     private fun handle(texts: List<String>) {
         ControlService.instance?.overlay?.showListening(false)
-        // Only the name ("Hey Jarvis") with nothing asked: just listen once more.
+        // Only the name ("Hey Shilex") with nothing asked: just listen once more.
         if (texts.isNotEmpty() && WakePhrase.onlyThePhrase(texts.first())) {
             Diag.i("local: heard only the name, listening again")
             reply(LocalResult("", followUp = true))
@@ -235,8 +235,8 @@ class LocalTurn private constructor(private val context: Context) {
             return
         }
         // A follow-up that isn't a phone command may be someone else talking or a TV: it is ignored,
-        // never sent to Gemini, unless the user addresses JARVIS ("Jarvis, what's the weather?").
-        if (command == null && !firstUtterance && texts.none { it.trim().lowercase().matches(Regex("^(hey |ok |okay )?jarvis\\b.*")) }) {
+        // never sent to Gemini, unless the user addresses Shilex ("Shilex, what's the weather?").
+        if (command == null && !firstUtterance && texts.none { HindiWords.latin(it).trim().lowercase().matches(Regex("^(hey |hi |ok |okay |yeah |a )?shilex\\b.*")) }) {
             Diag.i("local: follow-up wasn't a phone command, ignored")
             _phase.value = LocalPhase.Listening
             return next(window.nothingHeard()) // quietly, no tone: it may not have been the user

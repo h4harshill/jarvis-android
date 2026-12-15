@@ -2,7 +2,7 @@ package app.shilex.android.local
 
 import android.os.SystemClock
 
-/** Whether JARVIS's own voice is speaking now or just was, so it can't wake itself. */
+/** Whether Shilex's own voice is speaking now or just was, so it can't wake itself. */
 object SelfVoice {
     @Volatile private var speaking = false
     @Volatile private var endedAt = 0L

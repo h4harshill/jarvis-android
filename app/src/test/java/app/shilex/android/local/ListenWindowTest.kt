@@ -95,4 +95,31 @@ class ListenWindowTest {
         // "Microphone off" stays the separate, stronger command.
         assertEquals(LocalCommand.HandsFreeOff, LocalRouter.match("mic poora band karo"))
     }
+
+    @Test
+    fun theNewNameWorksAndTheOldOneStillDoes() {
+        listOf(
+            "Shilex off", "Turn off Shilex", "Shilex band karo", "OK Shilex, bandh ho jao", "Hey shy lex band karo",
+            "शिलेक्स बंद करो", "Jarvis band karo",
+        ).forEach { assertTrue(it, NavRouter.turnOff(it)) }
+        assertFalse(NavRouter.turnOff("type Shilex band karo"))
+        assertEquals(LocalCommand.TurnOff, LocalRouter.match("Shilex band karo"))
+        assertEquals(LocalCommand.OpenApp("youtube"), LocalRouter.match("Hey Shilex, YouTube kholo."))
+        assertEquals(listOf("what time is it"), Steps.split("Hey Shilex, what time is it"))
+        assertEquals("Shilex off", LocalCommand.TurnOff.label)
+    }
+
+    /** What the offline model wrote on a Mac test for "Shilex …" said by Indian-English voices. */
+    @Test
+    fun theOfflineModelsSpellingsOfTheName() {
+        listOf("she looks of", "jarvis of", "she looks banker or", "she looks band crow", "officially lux")
+            .forEach { assertTrue(it, NavRouter.turnOff(it)) }
+        assertEquals(LocalCommand.OpenApp("youtube"), LocalRouter.match("lux open youtube"))
+        assertEquals(LocalCommand.Time, LocalRouter.match("yeah she looks what time is it"))
+        assertEquals(LocalCommand.Time, LocalRouter.match("yeah she likes what time is it"))
+        assertTrue(app.shilex.android.wake.WakePhrase.onlyThePhrase("yeah she looks"))
+        // Not at the start: a message's own words stay as they are.
+        assertEquals("tell her she likes it", app.shilex.android.Branding.callName("tell her she likes it"))
+        assertFalse(NavRouter.turnOff("she likes it"))
+    }
 }

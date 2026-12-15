@@ -15,7 +15,7 @@ import org.json.JSONObject
 /**
  * Phone control through Accessibility, same tool names as desktop. The model reads the
  * screen, then taps / types / scrolls by element number. Risky taps wait for the user's
- * Allow on JARVIS's own card; money, password and settings apps are never touched.
+ * Allow on Shilex's own card; money, password and settings apps are never touched.
  */
 object ScreenTools {
     fun all(): List<PhoneTool> = listOf(UiRead, UiClick, UiTapSeen, UiType, UiScroll, UiKey, HandToUser)
@@ -212,8 +212,8 @@ object ScreenTools {
     }
 
     /**
-     * Secure-screen handover: the steps JARVIS must not do (paying, a PIN, a password, an OTP,
-     * a banking or UPI app) go to the user with a "Your turn" card; after Done, JARVIS reads
+     * Secure-screen handover: the steps Shilex must not do (paying, a PIN, a password, an OTP,
+     * a banking or UPI app) go to the user with a "Your turn" card; after Done, Shilex reads
      * the screen again and carries on with the rest of the task.
      */
     private object HandToUser : PhoneTool {

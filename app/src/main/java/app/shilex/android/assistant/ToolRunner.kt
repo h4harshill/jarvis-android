@@ -65,7 +65,7 @@ import org.json.JSONObject
 /**
  * Runs the model's tool calls in order and answers them. Apps open only after the spoken
  * reply, one per turn; anything that sends or calls is finished by the user in that app.
- * Android blocks opening apps while JARVIS is in the background, so then a notification
+ * Android blocks opening apps while Shilex is in the background, so then a notification
  * waits for the user's tap instead.
  */
 class ToolRunner(
@@ -190,16 +190,16 @@ class ToolRunner(
         }
     }
 
-    /** "Turn off Jarvis" or "microphone off" said inside a Gemini chat works as it does on the phone. */
+    /** "Turn off Shilex" or "microphone off" said inside a Gemini chat works as it does on the phone. */
     private fun offCommand(said: String) {
-        // While a message is being written, "Jarvis band karo" may be its words, not a command.
+        // While a message is being written, "Shilex band karo" may be its words, not a command.
         if (offDone || android.os.SystemClock.elapsedRealtime() - dictatingAt < DICTATION_MS) return
         val words = app.shilex.android.local.HindiWords.latin(said).lowercase().replace(Regex("[^a-z ]"), " ").trim().split(Regex("\\s+"))
         val endings = (1..minOf(5, words.size)).map { words.takeLast(it).joinToString(" ") }
         val command = when {
             NavRouter.endsWithTurnOff(said) -> LocalCommand.TurnOff
             endings.any { NavRouter.match(it) == LocalCommand.HandsFreeOff } -> LocalCommand.HandsFreeOff
-            // A plain "stop" ends the chat only (Gemini often mishears "Jarvis": "John Wick ban karo").
+            // A plain "stop" ends the chat only (Gemini often mishears the name: "John Wick ban karo").
             endings.any { it in CHAT_STOPS } -> {
                 offDone = true
                 Diag.i("tool: chat ended by the user")
@@ -251,7 +251,7 @@ class ToolRunner(
         }
     }
 
-    /** JARVIS's own Allow card, which only a finger can press. No card (control off): not allowed. */
+    /** Shilex's own Allow card, which only a finger can press. No card (control off): not allowed. */
     private suspend fun allowedAfterScreen(title: String): Boolean {
         val overlay = ControlService.instance?.overlay?.takeUnless { it.stopped } ?: return false
         return overlay.confirm("$title (asked after reading the screen)")
@@ -314,7 +314,7 @@ class ToolRunner(
 
     override fun requestPermission(permission: String) {
         askPermission(permission)
-        // Android shows the prompt only on JARVIS's own screen; from the orb or the wake word, bring it up.
+        // Android shows the prompt only on Shilex's own screen; from the orb or the wake word, bring it up.
         if (!onScreen()) start(Intent(context, MainActivity::class.java))
     }
 

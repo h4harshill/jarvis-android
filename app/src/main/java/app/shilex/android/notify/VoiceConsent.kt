@@ -1,7 +1,7 @@
 package app.shilex.android.notify
 
 /**
- * Whether what the user said after JARVIS read a reply back is a clear "yes, send it". The
+ * Whether what the user said after Shilex read a reply back is a clear "yes, send it". The
  * model never decides this: the words come from the user's own speech (or typing) heard
  * after the read-back. Anything doubtful counts as no. Pure, so it is unit-tested.
  */
@@ -17,13 +17,13 @@ object VoiceConsent {
 
     /**
      * [heard]: the user's words since the read-back. [message]: the reply being confirmed.
-     * [readBack]: what JARVIS said; repeating its words (the name, the app) means echo, not consent.
+     * [readBack]: what Shilex said; repeating its words (the name, the app) means echo, not consent.
      */
     fun confirms(heard: String, message: String, readBack: String = ""): Boolean {
         val said = heard.trim()
         if (said.isEmpty() || said.split(Regex("\\s+")).size > MAX_WORDS) return false
         if (NO.containsMatchIn(said)) return false
-        // JARVIS's own read-back leaking into the mic would contain the message: not the user.
+        // Shilex's own read-back leaking into the mic would contain the message: not the user.
         val msg = message.lowercase().trim()
         if (msg.length >= 4 && said.lowercase().contains(msg)) return false
         val echoed = words(said).count { it in words(readBack) - setOf("send") }

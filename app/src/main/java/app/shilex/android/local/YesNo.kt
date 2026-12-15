@@ -1,6 +1,6 @@
 package app.shilex.android.local
 
-/** A spoken yes or no to a question JARVIS asked, in English, Hindi and Hinglish. Pure; unit-tested. */
+/** A spoken yes or no to a question Shilex asked, in English, Hindi and Hinglish. Pure; unit-tested. */
 object YesNo {
     fun yes(said: String): Boolean = YES.matches(clean(said))
 

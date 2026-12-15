@@ -12,7 +12,7 @@ import app.shilex.android.Branding
 import app.shilex.android.Diag
 
 /**
- * The small "JARVIS active" chip at the top of the screen during a [ControlSession]. It is a
+ * The small "Shilex active" chip at the top of the screen during a [ControlSession]. It is a
  * visible accessibility overlay that lets every touch through, and its window asks Android to
  * keep the display on (FLAG_KEEP_SCREEN_ON) while it is showing, in any app. It doesn't change
  * the phone's screen-timeout setting, and it goes away when the session ends.

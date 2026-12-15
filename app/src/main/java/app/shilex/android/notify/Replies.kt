@@ -9,7 +9,7 @@ import app.shilex.android.Diag
 
 /**
  * Hands-free replies through a chat notification's own Reply box (WhatsApp, Messages…),
- * without opening the app. Kept in memory only. Sending takes two steps: [prepare] (JARVIS
+ * without opening the app. Kept in memory only. Sending takes two steps: [prepare] (Shilex
  * reads the reply back) and [send], which goes through only if the user's own next words
  * are a clear yes ([VoiceConsent]); the model can't approve it by itself.
  */
@@ -49,7 +49,7 @@ object Replies {
     fun sameName(who: String, wanted: String): Boolean =
         who == wanted || who.split(Regex("\\s+")).containsAll(wanted.split(Regex("\\s+")))
 
-    /** Stores the reply to confirm; returns the line JARVIS reads back, or null for an unknown id. */
+    /** Stores the reply to confirm; returns the line Shilex reads back, or null for an unknown id. */
     @Synchronized
     fun prepare(id: Int, text: String, now: Long): String? {
         val target = targets[id] ?: return null

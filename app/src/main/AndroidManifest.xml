@@ -22,7 +22,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
-    <!-- Apps JARVIS hands work to (Android 11+ hides other apps unless listed). -->
+    <!-- Apps Shilex hands work to (Android 11+ hides other apps unless listed). -->
     <queries>
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.spotify.music" />
@@ -67,7 +67,7 @@
         <meta-data
             android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
             android:value="true" />
-        <!-- Usage statistics stay off until the user says yes in JARVIS (data/UsageStats); no
+        <!-- Usage statistics stay off until the user says yes in Shilex (data/UsageStats); no
              advertising ID, Android ID or automatic screen names; ads never use them. -->
         <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
         <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
@@ -86,7 +86,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Lets the user pick JARVIS as the phone's digital assistant app. -->
+            <!-- Lets the user pick Shilex as the phone's digital assistant app. -->
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />
                 <category android:name="android.intent.category.DEFAULT" />

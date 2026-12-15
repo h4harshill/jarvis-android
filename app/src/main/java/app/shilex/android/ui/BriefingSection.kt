@@ -2,6 +2,7 @@ package app.shilex.android.ui
 
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
+import app.shilex.android.Branding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,16 +38,16 @@ fun BriefingSection() {
     }
     Section("Notification briefing") {
         Text(
-            "Ask \"What did I miss?\" to hear a summary of unread or recent notifications and see which ones may need your attention.",
+            "Say \"What did I miss?\" to hear your new notifications and which ones need you.",
             style = MaterialTheme.typography.bodySmall,
             color = Muted,
         )
         InfoRow(
             "Notification access",
             if (access) {
-                "Allowed. Notifications stay on this phone; Gemini gets a short summary only when you ask, with codes hidden."
+                "Allowed. Notifications stay on this phone. OTPs and codes are always hidden."
             } else {
-                "Off, so JARVIS can't see any notifications. Turn it on once: Open, then JARVIS, then Allow."
+                "Off. Tap Open, pick ${Branding.ASSISTANT_NAME}, then Allow."
             },
         ) {
             TextButton(onClick = {
@@ -54,19 +55,18 @@ fun BriefingSection() {
             }) { Text(if (access) "Change" else "Open") }
         }
         SwitchRow(
-            "Read on the phone",
-            "Briefings for the apps you tick below are read by the phone itself: who, what it says, and a possible next step. " +
-                "Codes and bank alerts are never read, and only counts are given while the phone is locked. Off, or no apps " +
-                "ticked: Gemini answers instead.",
+            "Read notifications out loud",
+            "For the apps you tick below, the phone reads out who sent it and what it says. " +
+                "OTPs and bank alerts are never read. On a locked phone you only hear how many.",
             on,
         ) {
             on = it
             settings.briefingOn = it
         }
         InfoRow(
-            "While you're busy",
-            "Say \"watch my messages\" and JARVIS says who messaged or called as it happens. Anything already told, here or " +
-                "in a briefing, isn't repeated. Replies are only drafted, and sent after you say yes.",
+            "Tell me new messages",
+            "Say \"watch my messages\" and ${Branding.ASSISTANT_NAME} tells you each new message or call. " +
+                "It never sends a reply until you say yes.",
         )
         // Apps that have notifications now, plus any already chosen. System parts ("Android System",
         // "shell", "Permission controller") have no icon in the app drawer, so they're left out.
@@ -74,7 +74,7 @@ fun BriefingSection() {
         val seen = (NotificationWatch.showing().map { it.packageName to it.app } + apps.map { it to it }).distinctBy { it.first }
             .filter { it.first != context.packageName && (it.first in apps || pm.getLaunchIntentForPackage(it.first) != null) }
             .sortedBy { it.second.lowercase() }
-        if (seen.isEmpty()) InfoRow("Apps", "Apps appear here once they have a notification.")
+        if (seen.isEmpty()) InfoRow("Apps", "Apps show up here after they send a notification.")
         seen.forEach { (pkg, name) ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

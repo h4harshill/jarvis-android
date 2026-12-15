@@ -58,7 +58,7 @@ class NotificationWatch : NotificationListenerService() {
         synchronized(active) { active[sbn.key] = note }
     }
 
-    /** Remembers [sbn] and returns it as JARVIS keeps it, or null when it isn't kept. */
+    /** Remembers [sbn] and returns it as Shilex keeps it, or null when it isn't kept. */
     private fun keep(sbn: StatusBarNotification): Seen? {
         val n = sbn.notification ?: return null
         if (sbn.isOngoing || n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
@@ -103,7 +103,7 @@ class NotificationWatch : NotificationListenerService() {
 
         fun clear() = synchronized(recent) { recent.clear() }
 
-        /** Whether the user gave JARVIS notification access in Android settings. */
+        /** Whether the user gave Shilex notification access in Android settings. */
         fun allowed(context: Context): Boolean {
             val me = ComponentName(context, NotificationWatch::class.java).flattenToString()
             return Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty().split(':').contains(me)

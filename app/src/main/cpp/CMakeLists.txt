@@ -1,4 +1,4 @@
-# The echo canceller JARVIS uses to let the user talk over a reply on the loudspeaker.
+# The echo canceller Shilex uses to let the user talk over a reply on the loudspeaker.
 cmake_minimum_required(VERSION 3.22.1)
 project(shilex_aec C)
 

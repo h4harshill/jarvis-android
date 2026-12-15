@@ -10,7 +10,7 @@ import java.security.MessageDigest
  *   unit has a one-way [Unit.id], so a repost of three old messages and one new one yields one
  *   new unit, and a changed text ("Meeting cancelled") is a new unit, announced once.
  * - "New" means not yet spoken in any briefing ([delivered] holds ids, never text).
- * - Group summaries, ongoing and silent notices, JARVIS's own, and unselected apps are skipped.
+ * - Group summaries, ongoing and silent notices, Shilex's own, and unselected apps are skipped.
  * - Codes, banking and payment alerts are named, never read. A hidden preview is said to be hidden.
  * - On a locked phone, counts only.
  */

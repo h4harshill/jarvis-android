@@ -66,12 +66,12 @@ class Settings(context: Context) {
     val routinesLearning: Boolean get() = false
     val routinesOn: Boolean get() = false
 
-    /** Seconds JARVIS waits for the next command after one is done (0 = until told to stop). */
+    /** Seconds Shilex waits for the next command after one is done (0 = until told to stop). */
     var listenSeconds: Int
         get() = prefs.getInt("listen_seconds", app.shilex.android.local.ListenWindow.DEFAULT_SECONDS)
         set(value) = prefs.edit().putInt("listen_seconds", value).apply()
 
-    /** JARVIS works on a locked phone (opened from the assistant button), for safe requests and confirmed calls ([LockedUse]). */
+    /** Shilex works on a locked phone (opened from the assistant button), for safe requests and confirmed calls ([LockedUse]). */
     var lockScreenUse: Boolean
         get() = prefs.getBoolean("lock_screen_use", true)
         set(value) = prefs.edit().putBoolean("lock_screen_use", value).apply()
@@ -85,7 +85,7 @@ class Settings(context: Context) {
         set(value) = prefs.edit().putBoolean("onboarded", value).apply()
 
 
-    /** The on-screen sign while JARVIS listens for a command: "small", "big" or "off". */
+    /** The on-screen sign while Shilex listens for a command: "small", "big" or "off". */
     var listeningSign: String
         get() = prefs.getString("listening_sign", SIGN_SMALL) ?: SIGN_SMALL
         set(value) = prefs.edit().putString("listening_sign", value).apply()

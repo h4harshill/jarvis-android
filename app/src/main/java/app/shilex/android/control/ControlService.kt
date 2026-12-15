@@ -16,7 +16,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 /**
- * JARVIS's phone control (Android Accessibility). It only acts when a tool asks, never on
+ * Shilex's phone control (Android Accessibility). It only acts when a tool asks, never on
  * its own; risky taps wait for the user's Allow on [ControlOverlay]. Nothing it reads is
  * stored or logged.
  */
@@ -70,14 +70,14 @@ class ControlService : AccessibilityService() {
 
     /**
      * The root of the app the user is looking at: the top application window that isn't
-     * JARVIS's own. Android's "active window" can briefly be empty or another window (a
+     * Shilex's own. Android's "active window" can briefly be empty or another window (a
      * keyboard, an overlay, a system bar) while YouTube changes between an ad and the video,
      * and reading that instead made "skip ad" and the numbers see no YouTube at all.
      */
     fun appRoot(): AccessibilityNodeInfo? {
         val active = rootInActiveWindow
         val activePkg = active?.packageName?.toString()
-        // JARVIS's own app windows only while its practice screen is open; its overlays (the Allow
+        // Shilex's own app windows only while its practice screen is open; its overlays (the Allow
         // card, the orb) are never application windows, so they are never read or numbered.
         val own = { pkg: String? -> pkg == packageName && !Practice.active }
         if (active != null && !own(activePkg) && activeIsApp()) return active
@@ -149,7 +149,7 @@ class ControlService : AccessibilityService() {
         return visit(root)
     }
 
-    /** JARVIS's own package is never operated, except its practice screen while it's in front. */
+    /** Shilex's own package is never operated, except its practice screen while it's in front. */
     fun guardPackage(): String = if (Practice.active) "" else packageName
 
     fun labelOf(node: AccessibilityNodeInfo): String = ownLabel(node).ifEmpty { childText(node) }
@@ -331,7 +331,7 @@ class ControlService : AccessibilityService() {
             for (i in node.childCount - 1 downTo 0) node.getChild(i)?.let(::visit)?.let { return it }
             return node
         }
-        // Top window first, so JARVIS's own overlay (Allow / Stop) is found when it is there.
+        // Top window first, so Shilex's own overlay (Allow / Stop) is found when it is there.
         return windows.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.root?.let(::visit) }
     }
 

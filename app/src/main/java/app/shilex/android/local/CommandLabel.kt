@@ -27,5 +27,5 @@ val LocalCommand.label: String
         is LocalCommand.TapLabel -> "Tap a label"
         LocalCommand.Help -> "Help"
         LocalCommand.StopListening -> "Stop listening"
-        LocalCommand.TurnOff -> "Jarvis off"
+        LocalCommand.TurnOff -> "${app.shilex.android.Branding.ASSISTANT_NAME} off"
     }

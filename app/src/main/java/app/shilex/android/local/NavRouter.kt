@@ -7,7 +7,7 @@ package app.shilex.android.local
  */
 object NavRouter {
     fun match(raw: String): LocalCommand? {
-        // Checked before clean(), which drops "Jarvis" from the start and end of what was said.
+        // Checked before clean(), which drops "Shilex" from the start and end of what was said.
         if (turnOff(raw)) return LocalCommand.TurnOff
         val s = clean(raw)
         // Dictation and messages are content, never navigation: "send mummy go back", "type scroll down".
@@ -25,12 +25,12 @@ object NavRouter {
     fun clean(raw: String): String {
         val words = HindiWords.latin(raw).lowercase().replace(Regex("[^a-z0-9 ]"), " ").trim().replace(Regex("\\s+"), " ")
         var s = " ${LocalRouter.numbers(words)} "
-        for (lead in listOf("hey jarvis", "hi jarvis", "ok jarvis", "okay jarvis", "jarvis")) {
+        for (lead in listOf("hey shilex", "hi shilex", "ok shilex", "okay shilex", "yeah shilex", "a shilex", "shilex")) {
             if (s.startsWith(" $lead ")) s = s.removePrefix(" $lead")
         }
         for (filler in listOf("please", "plz", "zara", "jara", "ji", "can you", "could you")) s = s.replace(" $filler ", " ")
-        // A trailing "jarvis" (said again, or heard from the tail of the wake phrase) adds nothing.
-        s = s.replace(Regex(" (hey )?jarvis $"), " ")
+        // A trailing "shilex" (said again, or heard from the tail of the wake phrase) adds nothing.
+        s = s.replace(Regex(" (hey )?shilex $"), " ")
         // Spellings recognisers use for the same Hindi words: "dabaao", "vapas", "neeche screen karo".
         s = s.replace(Regex(" (dabaao|dabaaon|dabaye|dabaiye|dabaa do|dabao na) "), " dabao ")
         s = s.replace(Regex(" (vapas|vaapas|waapas|wapis|vapis) "), " wapas ")
@@ -54,15 +54,15 @@ object NavRouter {
             null
         }
 
-    /** "Turn off Jarvis", "Jarvis off", "Jarvis band karo", "जार्विस बंद करो". */
+    /** "Turn off Shilex", "Shilex off", "Shilex band karo", "शिलेक्स बंद करो" (and the same with "Shilex"). */
     fun turnOff(raw: String): Boolean {
-        val s = HindiWords.latin(raw).lowercase().replace(Regex("जार्विस|जारविस|जार्वीस"), "jarvis")
+        val s = HindiWords.latin(raw).lowercase()
             .replace(Regex("[^a-z ]"), " ").replace(Regex("\\s+"), " ").trim()
             .removePrefix("hey ").removePrefix("okay ").removePrefix("ok ")
         return TURN_OFF.matches(s)
     }
 
-    /** [turnOff] on the last few words: a running transcript ("…room talk… Jarvis band karo"). */
+    /** [turnOff] on the last few words: a running transcript ("…room talk… Shilex band karo"). */
     fun endsWithTurnOff(said: String): Boolean {
         val words = said.trim().split(Regex("\\s+"))
         return (2..minOf(6, words.size)).any { n -> turnOff(words.takeLast(n).joinToString(" ")) }
@@ -182,10 +182,10 @@ object NavRouter {
     private val DOWN_SOUNDS = setOf("down", "go down", "page down", "neeche", "niche")
 
     private val TURN_OFF = Regex(
-        "^(turn off jarvis|switch off jarvis|shut down jarvis|jarvis off|jarvis turn off|jarvis switch off|turn jarvis off|" +
-            "jarvis band karo|jarvis band kar do|jarvis band|jarvis ko band karo|jarvis ko band kar do|jarvis bandh karo|" +
-            "jarvis band ho jao|jarvis bandh ho jao|jarvis band ho ja|jarvis bandh ho ja|band ho jao jarvis|bandh ho jao jarvis|" +
-            "jarvis bandh|jarvis bund karo|jarvis bund ho jao)$",
+        "^(turn off shilex|shilex of|shilex banker or|shilex band crow|switch off shilex|shut down shilex|shilex off|shilex turn off|shilex switch off|turn shilex off|" +
+            "shilex band karo|shilex band kar do|shilex band|shilex ko band karo|shilex ko band kar do|shilex bandh karo|" +
+            "shilex band ho jao|shilex bandh ho jao|shilex band ho ja|shilex bandh ho ja|band ho jao shilex|bandh ho jao shilex|" +
+            "shilex bandh|shilex bund karo|shilex bund ho jao)$",
     )
     private val STOP_LISTENING = Regex(
         "^(stop listening|stop listening now|you can stop listening|sunna band karo|sunna band kar do|sunna band|mat suno|ab mat suno|listening band karo|stop sunna)$",

@@ -38,8 +38,8 @@ fun SupportSection() {
     val context = LocalContext.current
     Section("Support ${Branding.ASSISTANT_NAME}") {
         InfoRow(
-            "Free, open source, no ads, no tracking",
-            "If ${Branding.ASSISTANT_NAME} helps you, you can support its development by UPI. Any amount, totally optional.",
+            "Free and open source",
+            "If ${Branding.ASSISTANT_NAME} helps you, you can support it by UPI. Any amount, only if you want.",
         )
         InfoRow("UPI", Support.UPI_ID) {
             Row {

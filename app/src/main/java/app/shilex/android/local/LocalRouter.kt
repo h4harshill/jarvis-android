@@ -35,7 +35,7 @@ sealed interface LocalCommand {
     data object Help : LocalCommand
     /** Ends this turn; a mic tap starts the next one. */
     data object StopListening : LocalCommand
-    /** "Turn off Jarvis": the control session ends (display timeout back to normal); standby stays if on. */
+    /** "Turn off Shilex": the control session ends (display timeout back to normal); standby stays if on. */
     data object TurnOff : LocalCommand
 }
 
@@ -52,7 +52,7 @@ enum class Period { Am, Pm }
 object LocalRouter {
     /**
      * True when the recogniser's guesses disagree about a number ("3" vs "13"): then the user is
-     * asked again rather than JARVIS picking one.
+     * asked again rather than Shilex picking one.
      */
     fun unsureNumber(alternatives: List<String>): Boolean =
         alternatives.take(3).mapNotNull { (NavRouter.match(it) as? LocalCommand.TapNumber)?.number }.distinct().size > 1
@@ -213,7 +213,7 @@ object LocalRouter {
         "you tube" to "youtube", "kidney" to "kitni", "ghana" to "gaana", "garner" to "gaana", "flash light" to "flashlight",
         "bund" to "band", "bond" to "band", "jello" to "jalao", "chalo" to "chalao",
     )
-    private val LEADS = listOf("hey jarvis", "hi jarvis", "ok jarvis", "okay jarvis", "jarvis", "hey shilex", "shilex")
+    private val LEADS = listOf("hey shilex", "hi shilex", "ok shilex", "okay shilex", "yeah shilex", "a shilex", "shilex")
     private val FILLERS = listOf("please", "plz", "zara", "jara", "ji", "na", "can you", "could you", "mera", "meri", "the")
     private val TAILS = listOf("kar do", "kardo", "kar dijiye", "kar dena", "karo", "kijiye", "kariye", "do", "de", "please")
     private val STOPS = setOf(

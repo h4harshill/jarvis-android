@@ -26,7 +26,7 @@ object RoutineTalk {
     fun match(raw: String): Ask? {
         teach(raw)?.let { return it }
         val s = HindiWords.latin(raw).lowercase().replace(Regex("[^a-z ]"), " ").replace(Regex("\\s+"), " ").trim()
-            .removePrefix("hey ").removePrefix("ok ").removePrefix("jarvis ").trim()
+            .removePrefix("hey ").removePrefix("ok ").removePrefix("shilex ").trim()
         return when {
             WHAT.matches(s) -> Ask.WhatLearned
             WHY.matches(s) -> Ask.Why
@@ -47,7 +47,7 @@ object RoutineTalk {
     fun teach(raw: String): Ask? {
         // Commas mark the split when the recogniser wrote them: keep them as a word of their own.
         val s = HindiWords.latin(raw).lowercase().replace(",", " , ").replace(Regex("[^\\p{L}\\p{N}, ]"), " ").replace(Regex("\\s+"), " ").trim()
-        val rest = TEACH.matchEntire(s.replace(Regex("^((?:hey |ok )?(?:jarvis )?)?, ?"), "\$1"))?.groupValues?.get(1)?.trim() ?: return null
+        val rest = TEACH.matchEntire(s.replace(Regex("^((?:hey |ok )?(?:shilex )?)?, ?"), "\$1"))?.groupValues?.get(1)?.trim() ?: return null
         val words = rest.split(" ")
         // An explicit split ("…, show numbers", "… then scroll up", "… tab peeche jao") wins.
         val joint = words.indexOfFirst { it == "," || it in SPLITTERS }
@@ -67,7 +67,7 @@ object RoutineTalk {
         return Ask.Teach(phrase, command)
     }
 
-    private val TEACH = Regex("^(?:hey |ok )?(?:jarvis )?(?:when i say|when i saying|when i said|whenever i say|if i say|when i tell you|jab (?:main|mai|me|mein) (?:bolu|bolun|bolta hoon|kahu|kahun)) (.+)$")
+    private val TEACH = Regex("^(?:hey |ok )?(?:shilex )?(?:when i say|when i saying|when i said|whenever i say|if i say|when i tell you|jab (?:main|mai|me|mein) (?:bolu|bolun|bolta hoon|kahu|kahun)) (.+)$")
     private val SPLITTERS = setOf("then", "tab", "matlab", "means")
     private val JOINERS = setOf("then", "tab", "to", "it", "means", "matlab", "that", "you", "should")
     private val WHAT = Regex("^(what have you learned about me|what have you learnt about me|what did you learn|what do you know about me|what have you learned|tumne kya seekha|kya seekha)$")

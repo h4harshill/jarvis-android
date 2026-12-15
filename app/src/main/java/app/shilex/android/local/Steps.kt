@@ -70,6 +70,6 @@ object Steps {
     // "and then" before "and"; "aur phir" before "aur". Commas and full stops split too.
     private val JOINS = Regex("\\s*(?:[,।.;]|\\band then\\b|\\bthen\\b|\\bafter that\\b|\\baur phir\\b|\\baur fir\\b|\\buske baad\\b|\\buske bad\\b|\\bphir\\b|\\bfir\\b|\\band\\b|\\baur\\b|\\balso\\b)\\s*")
 
-    /** A part made only of these words is not a request ("hey jarvis, …"). */
-    private val NOISE = setOf("hey", "hi", "ok", "okay", "jarvis", "please", "and", "")
+    /** A part made only of these words is not a request ("hey shilex, …"). */
+    private val NOISE = setOf("hey", "hi", "ok", "okay", "yeah", "shilex", "please", "and", "")
 }

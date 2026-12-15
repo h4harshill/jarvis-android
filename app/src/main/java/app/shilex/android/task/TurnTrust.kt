@@ -30,7 +30,7 @@ class TurnTrust {
     val mayLearn get() = !outsideText
 
     companion object {
-        /** What JARVIS keeps about the user: planted text must not change it. */
+        /** What Shilex keeps about the user: planted text must not change it. */
         val SELF_WRITES = setOf("remember", "forget", "routine_save")
 
         /** Tools whose results include another app's screen text or other people's notifications. */

@@ -37,7 +37,7 @@ object Store {
 
     const val ADS = true
 
-    /** A banner on JARVIS's Activity page (see [Ads.Banner]); none for pass holders. */
+    /** A banner on Shilex's Activity page (see [Ads.Banner]); none for pass holders. */
     @Composable
     fun AdBanner(quiet: Boolean, modifier: Modifier = Modifier) {
         val adFree = state.collectAsState().value.adFree

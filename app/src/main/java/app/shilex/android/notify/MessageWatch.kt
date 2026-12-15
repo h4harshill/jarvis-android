@@ -12,7 +12,7 @@ import app.shilex.android.assistant.VoiceSession
 import java.util.Locale
 
 /**
- * The "watch my messages" scene: for a while, JARVIS stays quiet and says out loud only when
+ * The "watch my messages" scene: for a while, Shilex stays quiet and says out loud only when
  * a person needs the user ([WatchRules]). Runs on the phone with its own voice; nothing goes
  * to Gemini, and nothing is kept after the watch ends.
  */

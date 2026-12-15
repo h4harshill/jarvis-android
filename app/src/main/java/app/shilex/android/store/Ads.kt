@@ -38,8 +38,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * AdMob for both builds: a small banner on JARVIS's Activity page and, rarely, a full-screen ad
- * at a natural break (a conversation just ended while JARVIS's own screen is open). Never in
+ * AdMob for both builds: a small banner on Shilex's Activity page and, rarely, a full-screen ad
+ * at a natural break (a conversation just ended while Shilex's own screen is open). Never in
  * hands-free mode (a full-screen ad needs a tap to close), never over other apps, never for
  * pass holders. Ads, consent and load failures never block anything: no ad simply shows.
  */
@@ -96,7 +96,7 @@ object Ads {
     }
 
     /**
-     * A conversation or command just finished while JARVIS's own screen is in front. Counts as
+     * A conversation or command just finished while Shilex's own screen is in front. Counts as
      * a user action; shows a full-screen ad only when [PassRules.interstitialAllowed] says so.
      */
     fun naturalBreak(activity: Activity, handsFree: Boolean, adFree: Boolean) {
@@ -149,7 +149,7 @@ object Ads {
     }
 
     /**
-     * A banner at a natural break inside JARVIS (the Activity history), only when [quiet]:
+     * A banner at a natural break inside Shilex (the Activity history), only when [quiet]:
      * no listening, command, confirmation or numbers. Nothing needs closing.
      */
     @Composable

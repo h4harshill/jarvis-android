@@ -1,7 +1,7 @@
 package app.shilex.android.assistant
 
 /**
- * Languages JARVIS can be asked to reply in: the Gemini Live API's 99 supported languages
+ * Languages Shilex can be asked to reply in: the Gemini Live API's 99 supported languages
  * (checked 2026-11-21, same list as desktop src/shilex/ai/languages.py). Native-audio models
  * choose the spoken language themselves, so this is an instruction hint, not an API setting.
  * "Supported by Gemini" is not "tested on this phone": see docs/LANGUAGES.md in the desktop repo.

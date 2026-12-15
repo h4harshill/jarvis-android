@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import app.shilex.android.local.LocalTurn
 
 /**
- * Home's "Type to JARVIS": typed words take the same path as speech: phone commands run on the
+ * Home's "Type to Shilex": typed words take the same path as speech: phone commands run on the
  * phone (offline too, several in one line), everything else goes to Gemini. The reply is spoken.
  */
 @Composable

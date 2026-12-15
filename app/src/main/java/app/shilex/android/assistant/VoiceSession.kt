@@ -74,7 +74,7 @@ class VoiceSession private constructor(private val app: Application) : LiveClien
     )
     private val musicPause = MusicPause(app)
 
-    /** Set by MainActivity; apps can only be opened directly while JARVIS is on screen. */
+    /** Set by MainActivity; apps can only be opened directly while Shilex is on screen. */
     @Volatile var screenVisible = false
 
     private val _state = MutableStateFlow(UiState(hasKey = vault.read(KeyVault.GEMINI_KEY) != null))

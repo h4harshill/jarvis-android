@@ -1,6 +1,6 @@
 package app.shilex.android.notify
 
-/** One notification as JARVIS keeps it: in memory only, never written to disk or the log. */
+/** One notification as Shilex keeps it: in memory only, never written to disk or the log. */
 data class Seen(
     val packageName: String,
     val app: String,

@@ -11,7 +11,7 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 /**
- * Ticket booking. Indian ticket apps offer no public booking API, so JARVIS opens the
+ * Ticket booking. Indian ticket apps offer no public booking API, so Shilex opens the
  * user's ticket app and, with phone control on, works through it on screen (movie, city,
  * date, show, seats) up to the payment step, where it stops: taps that pay are refused
  * (ControlRules.Risk.Money) and payment apps are blocked, so the user always pays. Without

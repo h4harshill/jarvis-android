@@ -1,6 +1,6 @@
 package app.shilex.android.memory
 
-/** Something the user asked JARVIS to remember. */
+/** Something the user asked Shilex to remember. */
 data class Note(val text: String, val atMillis: Long)
 
 /** A named list of plain-language steps ("Good morning"), run with the normal tools and approvals. */

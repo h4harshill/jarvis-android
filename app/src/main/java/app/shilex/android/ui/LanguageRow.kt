@@ -1,5 +1,6 @@
 package app.shilex.android.ui
 
+import app.shilex.android.Branding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.DropdownMenu
@@ -15,14 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.shilex.android.assistant.Languages
 
-/** Settings row: the language JARVIS replies in (applies from the next conversation). */
+/** Settings row: the language Shilex replies in (applies from the next conversation). */
 @Composable
 fun LanguageRow(current: String, onChange: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var value by remember { mutableStateOf(current) }
     InfoRow(
-        "Reply language",
-        "Auto replies in the language you speak. Spoken \"yes, send it\" works in English and Hindi; in other languages tap Send. Applies to the next conversation.",
+        "Answer language",
+        "Auto: ${Branding.ASSISTANT_NAME} answers in the language you speak.",
     ) {
         Box {
             TextButton(onClick = { open = true }) { Text(Languages.label(value).substringBefore(" (")) }

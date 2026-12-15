@@ -69,7 +69,7 @@ private fun status(state: UiState, local: LocalPhase, session: Boolean): Status 
     state.phase == Phase.Speaking -> Status("Speaking", "Tap the orb to cut in.", "Gemini", Phase.Speaking, true)
     session && state.problem == null -> Status(
         "Active",
-        "The screen stays on. Tap the mic for the next command, or say \"Jarvis off\" to finish.",
+        "The screen stays on. Tap the mic for the next command, or say \"${Branding.ASSISTANT_NAME} off\" to finish.",
         "${Branding.ASSISTANT_NAME} active",
         Phase.Off,
         false,

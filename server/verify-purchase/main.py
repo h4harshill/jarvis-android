@@ -1,4 +1,4 @@
-"""Ad-free pass verification for JARVIS (Google Play). Runs on your backend, never in the app.
+"""Ad-free pass verification for Shilex (Google Play). Runs on your backend, never in the app.
 
 POST {"packageName", "productId", "purchaseToken"} ->
      {"active", "expiresAt", "tokenHash", "signature"}

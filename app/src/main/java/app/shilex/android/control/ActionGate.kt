@@ -6,7 +6,7 @@ package app.shilex.android.control
  * right before acting, so no caller can skip it. Pure, so it is unit-tested with mock inputs.
  *
  * Screen text, notifications, web pages, media audio and model output can help find a control
- * but never authorise one: a risky tap needs an [Approval] that only JARVIS's own Allow card
+ * but never authorise one: a risky tap needs an [Approval] that only Shilex's own Allow card
  * creates after a real finger presses it, for that one control, once, within a minute.
  */
 object ActionGate {
@@ -85,7 +85,7 @@ object ActionGate {
     fun actionWords(label: String): String {
         val flat = label.trim().replace(Regex("\\s+"), " ")
         // A video or post tile ("<title> - 12 minutes, 19 seconds - Go to channel X - 30K views -
-        // play video") opens that video whatever its title says: "Install JARVIS…" as a title
+        // play video") opens that video whatever its title says: "Install Shilex…" as a title
         // asked for a finger on the Allow card, which a hands-free user can't give.
         if (flat.length > CONTENT_LABEL && MEDIA_TILE.containsMatchIn(flat)) return ""
         return if (flat.length <= CONTENT_LABEL) flat else flat.split(" ").take(CONTENT_WORDS).joinToString(" ")
