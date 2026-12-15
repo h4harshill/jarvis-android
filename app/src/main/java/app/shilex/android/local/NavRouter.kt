@@ -1,8 +1,8 @@
 package app.shilex.android.local
 
 /**
- * Voice navigation in English, Hindi and Hinglish: back, home, scroll, the number overlay, the
- * grid, YouTube and turning hands-free off. Runs before [LocalRouter]'s other rules. Pure.
+ * Voice navigation in English, Hindi and Hinglish: back, home, scroll, tapping a named button,
+ * YouTube and turning hands-free off. Runs before [LocalRouter]'s other rules. Pure.
  * Anything not clearly one of these returns null.
  */
 object NavRouter {
@@ -14,11 +14,9 @@ object NavRouter {
         if (DICTATION.containsMatchIn(s)) return if (Regex("^(tap|press|click|select) ").containsMatchIn(s)) tapLabel(s) else null
         CommandWords.match(raw)?.let { return it }
         if (s.isEmpty()) return null
-        // Keyword rules (numbers, grid, scroll) only for short commands: "show me the number of
-        // subscribers" or a long sentence that mentions "show grid" is not a command.
+        // Scrolling by keyword only for short commands: a long sentence that mentions "down" is not one.
         val short = s.split(" ").size <= SHORT_WORDS
-        return handsFreeOff(s) ?: stopListening(s) ?: help(s) ?: skipAd(s) ?: video(s) ?: tapNumber(s)
-            ?: (if (short) numbers(s) ?: grid(s) else null) ?: back(s) ?: home(s) ?: (if (short || (has(s, "scroll") && s.split(" ").size <= 8)) scroll(s) else null) ?: tapLabel(s)
+        return handsFreeOff(s) ?: stopListening(s) ?: help(s) ?: skipAd(s) ?: video(s) ?: back(s) ?: home(s) ?: (if (short || (has(s, "scroll") && s.split(" ").size <= 8)) scroll(s) else null) ?: tapLabel(s)
     }
 
     /** Lower case Latin, Devanagari transliterated, numbers as digits, wake phrase and politeness dropped. */
@@ -36,12 +34,6 @@ object NavRouter {
         s = s.replace(Regex(" (vapas|vaapas|waapas|wapis|vapis) "), " wapas ")
         s = s.replace(Regex(" (paanch|paach|panch|paanc) "), " 5 ")
         s = s.replace(Regex(" (neeche|niche|nichay|neechay|nichhe|neche|upar|oopar|uper|upper|ooper|uppar) (screen|skrin|scrin|scroll|skrol|scrol) "), " $1 scroll ")
-        // "dabao" as the test phone's recogniser wrote it after a number ("panch dali ho").
-        s = s.replace(Regex(" (dali ho|daba ho|dabaa|dabau|daba o|dabi ho|dabbi ho|dabe ho|dabi o|daba ho|dab do) $"), " dabao ")
-        // "Tap two" run together, as the test phone's recogniser wrote it.
-        s = s.replace(Regex("^ (tattoo|tatoo|tattu|tap to|tap too|tap tu|talk to|top two|tap two) $"), " tap 2 ")
-        // Indian-English recognisers write "tap" as these before a number ("death 3" = "tap 3").
-        s = s.replace(Regex("^ (death|dap|tab|tep|tapp|top|that|type|deb|dab) (?=[0-9])"), " tap ")
         return s.replace(Regex("\\s+"), " ").trim()
     }
 
@@ -77,7 +69,7 @@ object NavRouter {
 
     /**
      * "tap Subscribe", "press sign in", "click on settings", "Subscribe dabao", "sign in pe tap karo".
-     * Needs a tap word; "open X" stays an app. Numbers are matched before this.
+     * Needs a tap word; "open X" stays an app.
      */
     private fun tapLabel(s: String): LocalCommand? {
         val lead = Regex("^(?:tap|press|click|select)(?: on)? (.+)$").matchEntire(s)?.groupValues?.get(1)
@@ -112,31 +104,6 @@ object NavRouter {
         if (s in SKIPS || SKIP_SOUNDS.matches(s)) return LocalCommand.SkipAd
         val ad = has(s, *AD_WORDS)
         return if (ad && has(s, "skip", "skeep", "escape", "hatao", "hata", "band", "close", "remove", "nikalo")) LocalCommand.SkipAd else null
-    }
-
-    /** "3", "three", "tap 3", "number 3", "3 dabao", "teen dabao", "तीन दबाओ", "do dabao". */
-    private fun tapNumber(s: String): LocalCommand? {
-        val m = TAP.matchEntire(s) ?: return null
-        val token = m.groupValues[2]
-        val n = token.toIntOrNull() ?: HindiWords.NUMBERS[token] ?: return null
-        // A bare "do" is "give", not 2; it counts only with a tap word.
-        if (token == "do" && m.groupValues[1].isEmpty() && m.groupValues[3].isEmpty()) return null
-        return if (n in 1..MAX_NUMBER) LocalCommand.TapNumber(n) else null
-    }
-
-    private fun numbers(s: String): LocalCommand? {
-        if (!has(s, "number", "numbers", "numbering", "labels", "nambar", "numbar", "nambers")) return null
-        return when {
-            // "hide" as Indian-English recognisers write it: "height", "hight", "hyde", "hid".
-            has(s, "hide", "height", "hight", "hyde", "hid", "hatao", "hata", "chhupao", "band", "off", "remove", "clear") -> LocalCommand.HideNumbers
-            has(s, "show", "dikhao", "dikha", "on", "lagao") -> LocalCommand.ShowNumbers
-            else -> null
-        }
-    }
-
-    private fun grid(s: String): LocalCommand? {
-        if (!has(s, "grid")) return null
-        return if (has(s, "hide", "hatao", "band", "off", "remove")) LocalCommand.HideNumbers else LocalCommand.ShowGrid
     }
 
     private fun back(s: String): LocalCommand? =
@@ -193,15 +160,9 @@ object NavRouter {
     /** Words that mark dictation or a message: the rest is content, not a command. */
     private val DICTATION = Regex("\\b(type|write|likho|likh do|dictate|message|msg|text to|send|bhejo|saying|that says|reply|bolo ki|ko bolo|whatsapp|sms|email)\\b")
 
-    const val MAX_NUMBER = 99
     private const val SHORT_WORDS = 5
     private val BACKS = setOf(
         "back", "go back", "peeche", "peeche jao", "wapas", "wapas jao", "back jao", "piche jao", "pichhe jao", "pichhe",
         "piche", "peechay jao", "pichay jao", "peche jao", "wapas chalo", "back karo", "go back please", "previous screen",
-    )
-    // Group 1: lead word, 2: the number, 3: a tap word after it (either makes "do" a number).
-    private val TAP = Regex(
-        "^(?:(tap|press|click|select|choose|number|option)\\s+)?(?:number\\s+)?([0-9]{1,2}|[a-z]+)(?:\\s+number)?" +
-            "(?:\\s+(dabao|daba do|daba|dabaiye|press|tap|tap karo|select|select karo|chuno|par tap karo|pe tap karo|pe click karo|click karo|click))?$",
     )
 }

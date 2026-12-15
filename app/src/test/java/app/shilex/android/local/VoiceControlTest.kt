@@ -1,10 +1,7 @@
 package app.shilex.android.local
 
 import app.shilex.android.control.ActionGate
-import app.shilex.android.control.Box
 import app.shilex.android.control.LabelMatch
-import app.shilex.android.control.NumberLabels
-import app.shilex.android.control.Target
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -18,25 +15,15 @@ class VoiceControlTest {
     @Test
     fun theAcceptanceSequenceParsesOnThePhone() {
         assertEquals(LocalCommand.OpenApp("youtube"), m("Open YouTube"))
-        assertEquals(LocalCommand.ShowNumbers, m("Show numbers"))
-        assertEquals(LocalCommand.TapNumber(5), m("Tap 5"))
-        assertEquals(LocalCommand.TapNumber(5), m("tap five"))
-        assertEquals(LocalCommand.TapNumber(2), m("tattoo")) // "tap two" as the test phone heard it
+        assertEquals(LocalCommand.TapLabel("blue"), m("Tap Blue"))
         assertEquals(LocalCommand.Scroll(down = true), m("Scroll down"))
         assertEquals(LocalCommand.Scroll(down = true), m("Please scroll down a little bit for me")) // said on the test phone
         assertEquals(LocalCommand.Back, m("Go back"))
-        assertEquals(LocalCommand.HideNumbers, m("Hide numbers"))
-        assertEquals(LocalCommand.HideNumbers, m("height numbers")) // heard on the test phone
         assertEquals(LocalCommand.StopListening, m("Stop listening"))
     }
 
     @Test
     fun hindiAndHinglish() {
-        assertEquals(LocalCommand.ShowNumbers, m("numbers dikhao"))
-        assertEquals(LocalCommand.ShowNumbers, m("नंबर दिखाओ"))
-        assertEquals(LocalCommand.TapNumber(5), m("paanch dabao"))
-        assertEquals(LocalCommand.TapNumber(5), m("पांच दबाओ"))
-        assertEquals(LocalCommand.TapNumber(5), m("Panch Dali Ho")) // heard on the test phone
         assertEquals(LocalCommand.Scroll(down = true), m("neeche scroll karo"))
         assertEquals(LocalCommand.Back, m("wapas jao"))
         assertEquals(LocalCommand.Back, m("पीछे जाओ"))
@@ -75,15 +62,6 @@ class VoiceControlTest {
     }
 
     @Test
-    fun aMisheardHindiNumberIsAskedAgainNotGuessed() {
-        // The recogniser can't decide between "teen" (3) and "terah" (13): nothing is tapped, the user just says it again.
-        assertTrue(LocalRouter.unsureNumber(listOf("teen dabao", "terah dabao")))
-        assertTrue(LocalRouter.unsureNumber(listOf("tap 3", "tap 13")))
-        // A clean retry is acted on.
-        assertEquals(LocalCommand.TapNumber(3), LocalRouter.match(listOf("teen dabao", "tin dabao")))
-    }
-
-    @Test
     fun twoControlsWithTheSameLabelAreAmbiguous() {
         val labels = listOf("Subscribe", "Sourav Joshi Vlogs", "Subscribe", "Share")
         assertEquals(listOf(0, 2), LabelMatch.find("subscribe", labels))
@@ -94,18 +72,7 @@ class VoiceControlTest {
     }
 
     @Test
-    fun aDialogBeforeTheTapCancelsIt() {
-        val five = Target(Box(0f, 500f, 400f, 100f), "Comments")
-        val set = NumberLabels.assign(null, "app", listOf(Target(Box(0f, 0f, 400f, 100f), "Like"), five), now = 0)
-        val number = set.targets.entries.first { it.value.label == "Comments" }.key
-        // A dialog now covers the screen: the target is gone from what's visible.
-        val dialog = setOf(Target(Box(100f, 800f, 300f, 100f), "OK").key, Target(Box(500f, 800f, 300f, 100f), "Cancel").key)
-        assertEquals(NumberLabels.Pick.Stale, NumberLabels.check(set, number, "app", dialog, heardFrom = 10))
-        assertEquals(NumberLabels.Pick.Ok, NumberLabels.check(set, number, "app", set.targets.values.map { it.key }.toSet(), heardFrom = 10))
-    }
-
-    @Test
-    fun protectedActionsAreNeverTappedByNumberOrLabel() {
+    fun protectedActionsAreNeverTappedByLabel() {
         fun tap(label: String, pkg: String = "com.whatsapp", password: Boolean = false) =
             ActionGate.tap(pkg, "app.shilex.android", label, "", password, locked = false, approval = null, now = 0)
         // Send / Call / Delete / Book need JARVIS's own Allow card, by voice entry or any other.
@@ -127,8 +94,6 @@ class VoiceControlTest {
         // JARVIS never listens while it speaks (the recogniser opens after its reply), and screen
         // text is never routed; still, a sentence that merely mentions a command word isn't one.
         assertNotEquals(LocalCommand.Back, m("Okay, I've stopped. Say Hey Jarvis when you need me."))
-        assertNull(m("This screen has no buttons I can read. You can say go back, go home, help, or show grid to tap by squares."))
         assertNull(m("show me the number of subscribers on this channel"))
-        assertEquals(LocalCommand.ShowGrid, m("show grid"))
     }
 }

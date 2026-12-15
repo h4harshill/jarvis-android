@@ -17,7 +17,7 @@
 | Service | When | Terms |
 |---|---|---|
 | Google Gemini API | Your requests, with **your own** API key | Google's Gemini API terms |
-| Open-Meteo (weather and city lookup) | When you ask about the weather | Data CC BY 4.0. Open-Meteo's free API is for non-commercial use; JARVIS is a free, non-commercial project. A commercial fork must use a paid plan or another provider. |
+| Open-Meteo (weather and city lookup) | When you ask about the weather | Data CC BY 4.0. Open-Meteo's free API is for non-commercial use; Shilex is a free, non-commercial project. A commercial fork must use a paid plan or another provider. |
 
 ## Not included
 

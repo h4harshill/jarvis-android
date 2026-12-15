@@ -10,15 +10,6 @@ class HindiNavTest {
     }
 
     @Test
-    fun showNumbers() = check(LocalCommand.ShowNumbers, "नंबर दिखाओ", "नम्बर दिखाओ", "numbers dikhao", "number dikhao", "show numbers")
-
-    @Test
-    fun tapFive() = check(
-        LocalCommand.TapNumber(5),
-        "पाँच दबाओ", "पांच दबाओ", "5 दबाओ", "५ दबाओ", "paanch dabao", "panch dabao", "paanch dabaao", "Panch Dabi Ho", "panch dabi ho\\", "tap 5", "tap five", "5",
-    )
-
-    @Test
     fun scrollDown() = check(
         LocalCommand.Scroll(down = true),
         "नीचे स्क्रीन करो", "नीचे स्क्रॉल करो", "नीचे जाओ", "नीचे करो", "neeche scroll karo", "niche jao", "scroll down",

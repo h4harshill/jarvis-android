@@ -4,8 +4,8 @@ import app.shilex.android.learn.RoutineKeys
 
 /**
  * Managing "Learn my routines" by voice, for a user who can't touch the screen: what was learned,
- * why something happened, forgetting, stopping, and teaching a phrase ("when I say number dikhao,
- * show numbers"). Pure; unit-tested.
+ * why something happened, forgetting, stopping, and teaching a phrase ("when I say peeche,
+ * go back"). Pure; unit-tested.
  */
 object RoutineTalk {
     sealed interface Ask {
@@ -40,7 +40,7 @@ object RoutineTalk {
     }
 
     /**
-     * "When I say number dikhao, show numbers" / "jab main bolu number dikhao tab show numbers". With
+     * "When I say peeche, go back" / "jab main bolu peeche tab go back". With
      * no quotes in recognised speech, the meaning is the shortest ending that is a command a phrase
      * may stand for ([RoutineKeys]); the read-back lets the user correct a wrong split.
      */
@@ -49,7 +49,7 @@ object RoutineTalk {
         val s = HindiWords.latin(raw).lowercase().replace(",", " , ").replace(Regex("[^\\p{L}\\p{N}, ]"), " ").replace(Regex("\\s+"), " ").trim()
         val rest = TEACH.matchEntire(s.replace(Regex("^((?:hey |ok )?(?:shilex )?)?, ?"), "\$1"))?.groupValues?.get(1)?.trim() ?: return null
         val words = rest.split(" ")
-        // An explicit split ("…, show numbers", "… then scroll up", "… tab peeche jao") wins.
+        // An explicit split ("…, go back", "… then scroll up", "… tab peeche jao") wins.
         val joint = words.indexOfFirst { it == "," || it in SPLITTERS }
         if (joint > 0) return judge(words.take(joint), words.drop(joint + 1).filter { it != "," })
         // Otherwise the shortest ending of two or more words that is a command, then one word.

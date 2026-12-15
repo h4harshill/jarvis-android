@@ -71,7 +71,7 @@ class StepRunner(context: Context, private val actions: LocalActions, private va
 
     private fun pauseAfter(command: LocalCommand): Long = when (command) {
         is LocalCommand.OpenApp -> 2_500L
-        LocalCommand.Back, LocalCommand.Home, is LocalCommand.Scroll, is LocalCommand.TapNumber -> 1_200L
+        LocalCommand.Back, LocalCommand.Home, is LocalCommand.Scroll -> 1_200L
         else -> 400L
     }
 

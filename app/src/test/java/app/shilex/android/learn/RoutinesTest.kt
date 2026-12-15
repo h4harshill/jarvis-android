@@ -4,7 +4,6 @@ import app.shilex.android.local.LocalCommand
 import app.shilex.android.local.RoutineTalk
 import app.shilex.android.local.RoutineTalk.Ask
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -23,65 +22,42 @@ class RoutinesTest {
     }
 
     @Test
-    fun offeredAfterThreeSeparateSessionsNotBefore() {
+    fun nothingIsOfferedAutomaticallyAnyMore() {
+        // The only automatic routine was "show numbers", which was removed.
         val b = book()
-        session(b, 1, yt, LocalCommand.ShowNumbers)
-        // A retry in the same session counts once.
-        session(b, 2, yt, LocalCommand.ShowNumbers, yt, LocalCommand.ShowNumbers)
-        assertNull(b.suggestion("youtube"))
-        session(b, 3, yt, LocalCommand.ShowNumbers)
-        assertEquals(Routines.Routine("youtube", "numbers"), b.suggestion("youtube"))
-    }
-
-    @Test
-    fun onlyTheUsualFollowUp() {
-        val b = book()
-        (1L..3L).forEach { session(b, it, yt, LocalCommand.ShowNumbers) }
-        (4L..8L).forEach { session(b, it, yt, LocalCommand.Back) } // numbers in only 3 of 8 sessions
+        (1L..5L).forEach { session(b, it, yt, LocalCommand.Back) }
         assertNull(b.suggestion("youtube"))
     }
 
-    @Test
-    fun askedOnceThenSilenceWaitsAWeekAndDontAskAgainSticks() {
-        val b = book()
-        (1L..3L).forEach { session(b, it, yt, LocalCommand.ShowNumbers) }
-        val r = b.suggestion("youtube")!!
-        b.asked(r)
-        assertNull(b.suggestion("youtube")) // no nagging
-        now += Routines.ASK_AGAIN_MS + 1
-        assertNotNull(b.suggestion("youtube"))
-        b.decline(r)
-        assertNull(book().suggestion("youtube")) // survives a restart
-    }
+
 
     @Test
     fun approvedForgottenAndStaysForgottenAfterRestart() {
         val b = book()
-        b.approve(Routines.Routine("youtube", "numbers"))
-        assertEquals(Routines.Routine("youtube", "numbers"), book().after("YouTube"))
+        b.approve(Routines.Routine("youtube", "scroll:down"))
+        assertEquals(Routines.Routine("youtube", "scroll:down"), book().after("YouTube"))
         assertNull(book().after("whatsapp")) // exact scope only
         assertEquals(1, book().forgetApp("youtube"))
         assertNull(book().after("youtube"))
-        (1L..5L).forEach { session(book(), it, yt, LocalCommand.ShowNumbers) }
+        (1L..5L).forEach { session(book(), it, yt, LocalCommand.Back) }
         assertNull(book().suggestion("youtube")) // not offered again after forgetting
     }
 
     @Test
     fun phrasesOnlyForSafeCommandsAndOnlyWhenConfirmed() {
         val b = book()
-        assertTrue(b.teach("number dikhao", LocalCommand.ShowNumbers))
-        assertEquals(LocalCommand.ShowNumbers, book().alias(listOf("Number dikhao")))
+        assertTrue(b.teach("neeche wala", LocalCommand.Scroll(true)))
+        assertEquals(LocalCommand.Scroll(true), book().alias(listOf("Neeche wala")))
         // Taps, the microphone and session controls can't get a phrase.
         assertEquals(false, b.teach("bye", LocalCommand.TapLabel("send")))
-        assertEquals(false, b.teach("five", LocalCommand.TapNumber(5)))
         assertEquals(false, b.teach("quiet", LocalCommand.HandsFreeOff))
         b.forgetAll()
-        assertNull(book().alias(listOf("number dikhao")))
+        assertNull(book().alias(listOf("neeche wala")))
     }
 
     @Test
     fun teachingByVoice() {
-        assertEquals(Ask.Teach("number dikhao", LocalCommand.ShowNumbers), RoutineTalk.match("Jarvis, when I say number dikhao, show numbers"))
+        assertEquals(Ask.Teach("peeche", LocalCommand.Back), RoutineTalk.match("Shilex, when I say peeche, go back"))
         assertEquals(Ask.Teach("upar", LocalCommand.Scroll(false)), RoutineTalk.match("when I say upar then scroll up"))
         // Protected or unknown meanings are refused, never saved.
         assertEquals(Ask.TeachRefused, RoutineTalk.match("when I say bye send a message to mummy"))

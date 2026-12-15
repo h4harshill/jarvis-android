@@ -24,10 +24,8 @@ class ControlService : AccessibilityService() {
     // Lazy: Android can destroy the service before it ever connects.
     private val overlayLazy = lazy { ControlOverlay(this) }
     val overlay: ControlOverlay by overlayLazy
-    private val numbersLazy = lazy { NumberOverlay(this) }
-
-    /** "Show numbers" (voice navigation). */
-    val numbers: NumberOverlay by numbersLazy
+    /** "Tap Send" (voice navigation by a button's name). */
+    val taps: ScreenTaps by lazy { ScreenTaps(this) }
     private val indicatorLazy = lazy { ActiveIndicator(this) }
     val indicator: ActiveIndicator by indicatorLazy
 
@@ -46,7 +44,7 @@ class ControlService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event != null && numbersLazy.isInitialized()) numbers.onScreenEvent(event)
+        // Nothing to do per event: the screen is read only when the user asks for something.
     }
 
     override fun onInterrupt() = Unit
@@ -57,7 +55,6 @@ class ControlService : AccessibilityService() {
         runCatching { unregisterReceiver(screenOff) }
         if (indicatorLazy.isInitialized()) indicator.hide()
         if (overlayLazy.isInitialized()) overlay.hideAll()
-        if (numbersLazy.isInitialized()) numbers.hide()
         Diag.i("control: off")
         super.onDestroy()
     }

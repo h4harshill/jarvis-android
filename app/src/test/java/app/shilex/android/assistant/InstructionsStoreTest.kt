@@ -12,7 +12,8 @@ class InstructionsStoreTest {
         assertTrue("ui_click" in full)
         assertFalse("ui_click" in play)
         assertFalse("ui tools" in play)
-        assertTrue("show numbers" in play)
+        assertTrue("go back" in play)
+        assertFalse("show numbers" in play)
     }
 
     private val sample = """

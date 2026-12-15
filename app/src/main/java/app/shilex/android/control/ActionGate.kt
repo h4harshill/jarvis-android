@@ -1,8 +1,8 @@
 package app.shilex.android.control
 
 /**
- * The one rule book every tap and every typed text passes, whatever asked for it: a voice
- * number, the grid, a fixed script (YouTube, music) or a Gemini tool. [ControlService] calls it
+ * The one rule book every tap and every typed text passes, whatever asked for it: a button
+ * named by voice, a fixed script (YouTube, music) or a Gemini tool. [ControlService] calls it
  * right before acting, so no caller can skip it. Pure, so it is unit-tested with mock inputs.
  *
  * Screen text, notifications, web pages, media audio and model output can help find a control

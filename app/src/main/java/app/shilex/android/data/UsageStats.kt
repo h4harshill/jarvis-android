@@ -22,8 +22,8 @@ object UsageStats {
 
         val COMMANDS = setOf(
             "Volume", "Mute", "Unmute", "Music: play", "Music: pause", "Music: next", "Music: previous", "Flashlight",
-            "Battery", "Time", "Date", "Timer", "Alarm", "Open app", "Stop", "Back", "Home", "Scroll", "Show numbers",
-            "Show grid", "Hide numbers", "Tap a number", "YouTube", "Skip ad", "Hands-free off", "Gemini request",
+            "Battery", "Time", "Date", "Timer", "Alarm", "Open app", "Stop", "Back", "Home", "Scroll",
+            "YouTube", "Skip ad", "Hands-free off", "Gemini request",
         )
         val DURATIONS = listOf(2_000L to "under_2s", 5_000L to "2_5s", 15_000L to "5_15s", 60_000L to "15_60s")
 

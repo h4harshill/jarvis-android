@@ -1,4 +1,6 @@
-# JARVIS for Android
+# Shilex for Android
+
+*Formerly called JARVIS. Saying "Jarvis" still works.*
 
 A voice assistant for your Android phone that talks in **English, Hindi and Hinglish**, uses your
 apps for you, and **asks before anything risky**. It runs on Google Gemini with **your own free
@@ -9,7 +11,9 @@ API key**: no account, no subscription, no other AI app needed.
 
 ## What it can do
 
-- **Talk:** tap the mic in JARVIS (or use it as your phone's assistant) and speak, or type.
+- **Talk:** tap the mic in Shilex and speak, or type. Or open it with a button: hold the power
+  or Home button (as your phone's assistant), or Samsung's side key double press, and it
+  starts listening right away.
   It keeps listening for your next command for as long as you choose (15 s to "until I say
   stop"); say "stop" or "stop listening" to end.
 - **Your messages:** "What did I miss?" says who wrote, what it says and a possible next step
@@ -21,8 +25,8 @@ API key**: no account, no subscription, no other AI app needed.
 - **Calendar:** "what's on today?", "add a meeting tomorrow at 4" (you tap Save).
 - **Memory:** "remember I parked on level 2", then ask for it later.
 - **Use any app** (with Phone control on): reads the screen, taps, types and scrolls; can tap
-  image-only buttons by looking at the screen. By voice: "show numbers", "tap 5", "scroll down",
-  "go back", also in Hindi ("नंबर दिखाओ", "पाँच दबाओ", "नीचे स्क्रीन करो", "वापस जाओ").
+  image-only buttons by looking at the screen. By voice: "tap Subscribe", "scroll down", "go back",
+  also in Hindi ("Subscribe दबाओ", "नीचे स्क्रीन करो", "वापस जाओ").
 - **Phone basics:** alarms, timers, reminders, music, volume, flashlight, weather, web search.
 
 ## Safety rules (in code, not just in the AI's instructions)
@@ -58,9 +62,9 @@ and `SHILEX_KEYSTORE_PASSWORD` environment variables; without them the release A
 
 ## Licence
 
-[GNU GPL v3.0 or later](LICENSE): you may use, study, change and share JARVIS, even
+[GNU GPL v3.0 or later](LICENSE): you may use, study, change and share Shilex, even
 commercially, but if you share a changed version you must publish its full source code under
 the same licence. Third-party parts and their licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-JARVIS is an independent hobby project. It is not affiliated with or endorsed by Google,
+Shilex is an independent hobby project. It is not affiliated with or endorsed by Google,
 WhatsApp, Marvel or any other company named here.

@@ -20,10 +20,6 @@ sealed interface LocalCommand {
     data object Back : LocalCommand
     data object Home : LocalCommand
     data class Scroll(val down: Boolean) : LocalCommand
-    data object ShowNumbers : LocalCommand
-    data object ShowGrid : LocalCommand
-    data object HideNumbers : LocalCommand
-    data class TapNumber(val number: Int) : LocalCommand
     /** [query] empty: play whatever YouTube shows first. */
     data class PlayVideo(val query: String) : LocalCommand
     data object HandsFreeOff : LocalCommand
@@ -50,13 +46,6 @@ enum class Period { Am, Pm }
  * right answer.
  */
 object LocalRouter {
-    /**
-     * True when the recogniser's guesses disagree about a number ("3" vs "13"): then the user is
-     * asked again rather than Shilex picking one.
-     */
-    fun unsureNumber(alternatives: List<String>): Boolean =
-        alternatives.take(3).mapNotNull { (NavRouter.match(it) as? LocalCommand.TapNumber)?.number }.distinct().size > 1
-
     /** The first recogniser alternative that matches wins. */
     fun match(alternatives: List<String>): LocalCommand? = alternatives.withIndex().firstNotNullOfOrNull { (i, text) ->
         match(text)?.also { if (i > 0) app.shilex.android.Diag.i("local: matched guess ${i + 1} of ${alternatives.size}") }

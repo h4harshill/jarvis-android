@@ -19,7 +19,7 @@ class LockedUseTest {
     @Test
     fun screenAppsAndSettingsNeedUnlocking() {
         listOf(
-            LocalCommand.OpenApp("whatsapp"), LocalCommand.ShowNumbers, LocalCommand.TapNumber(3), LocalCommand.Back,
+            LocalCommand.OpenApp("whatsapp"), LocalCommand.TapLabel("send"), LocalCommand.Back,
             LocalCommand.Home, LocalCommand.Scroll(true), LocalCommand.PlayVideo("x"), LocalCommand.SkipAd, LocalCommand.HandsFreeOff,
         ).forEach { assertFalse("$it", LockedUse.allows(it)) }
     }

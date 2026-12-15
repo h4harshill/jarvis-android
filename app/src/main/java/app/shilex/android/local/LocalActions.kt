@@ -50,13 +50,11 @@ class LocalActions(private val context: Context) {
         is LocalCommand.Alarm -> alarm(command)
         is LocalCommand.OpenApp -> openApp(command.name)
         LocalCommand.Stop -> {
-            // "Cancel": also answers a waiting Allow card with Cancel and takes the numbers down.
+            // "Cancel": also answers a waiting Allow card with Cancel.
             ControlService.instance?.overlay?.cancelPending()
-            ControlService.instance?.numbers?.hide()
             LocalResult("Okay.")
         }
-        LocalCommand.Back, LocalCommand.Home, is LocalCommand.Scroll, LocalCommand.ShowNumbers, LocalCommand.ShowGrid,
-        LocalCommand.HideNumbers, is LocalCommand.TapNumber, is LocalCommand.PlayVideo, LocalCommand.HandsFreeOff, LocalCommand.SkipAd,
+        LocalCommand.Back, LocalCommand.Home, is LocalCommand.Scroll, is LocalCommand.PlayVideo, LocalCommand.HandsFreeOff, LocalCommand.SkipAd,
         is LocalCommand.TapLabel, LocalCommand.Help, LocalCommand.StopListening, LocalCommand.TurnOff,
         -> nav.run(command, heardFrom)
     }
@@ -136,8 +134,7 @@ class LocalActions(private val context: Context) {
     fun pick(alternatives: List<String>): LocalCommand? {
         val found = alternatives.mapNotNull { LocalRouter.match(it) }
         val real = found.firstOrNull { it !is LocalCommand.OpenApp || apps(it.name).isNotEmpty() }
-        // With numbers on screen the user is navigating: an "open" of no real app is a mishearing.
-        return real ?: found.firstOrNull()?.takeUnless { it is LocalCommand.OpenApp && ControlService.instance?.numbers?.showing == true }
+        return real ?: found.firstOrNull()
     }
 
     private fun apps(name: String): List<InstalledApp> {

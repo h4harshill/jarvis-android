@@ -54,9 +54,8 @@ class StepsTest {
     }
 
     @Test
-    fun numbersAreTappedOnlyAsTheFirstStep() {
-        assertEquals(listOf(LocalCommand.TapNumber(3), LocalCommand.SetVolume(30)), local("tap 3 and volume 30 percent"))
-        assertEquals(Plan.Mixed, Steps.plan("show numbers and tap 3"))
+    fun aTapComesOnlyAsTheFirstStep() {
+        assertEquals(listOf(LocalCommand.TapLabel("send"), LocalCommand.SetVolume(30)), local("tap send and volume 30 percent"))
     }
 
     @Test

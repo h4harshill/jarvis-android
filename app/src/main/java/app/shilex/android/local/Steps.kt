@@ -60,7 +60,7 @@ object Steps {
         val out = commands.filterIndexed { i, c ->
             !(c is LocalCommand.OpenApp && c.name.lowercase() == "youtube" && commands.getOrNull(i + 1) is LocalCommand.PlayVideo)
         }
-        if (out.drop(1).any { it is LocalCommand.TapNumber || it is LocalCommand.TapLabel || it == LocalCommand.Stop }) return null
+        if (out.drop(1).any { it is LocalCommand.TapLabel || it == LocalCommand.Stop }) return null
         if (out.size > MAX_STEPS) return null
         return out.takeIf { it.isNotEmpty() }
     }

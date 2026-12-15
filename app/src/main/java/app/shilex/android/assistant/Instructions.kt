@@ -28,8 +28,8 @@ object Instructions {
             .replace(EMAIL_UI, "To read or reply to one, open_app the email app; the user takes it from there.")
             .replace(
                 "Questions:",
-                "Phone screen: you can't read or tap the screen. To move around an app, the user says " +
-                    "taps the mic and says \"show numbers\", a number, \"go back\" or \"scroll down\" (handled on the phone).\n\nQuestions:",
+                "Phone screen: you can't read or tap the screen. To move around an app, the user taps the mic " +
+                    "and says \"go back\", \"scroll down\" or \"tap\" and a button's name (handled on the phone).\n\nQuestions:",
             )
     }
 

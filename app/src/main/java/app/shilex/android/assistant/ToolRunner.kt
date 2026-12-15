@@ -167,27 +167,6 @@ class ToolRunner(
         heard.append(text)
         if (text.isNotBlank()) Habits.get(context).stopExpecting()
         offCommand(heard.toString())
-        phoneCommand(heard.toString())
-    }
-
-    /** Numbers and taps have no Gemini tool: said in a chat, the chat ends and the phone does them. */
-    private fun phoneCommand(said: String) {
-        if (offDone || android.os.SystemClock.elapsedRealtime() - dictatingAt < DICTATION_MS) return
-        val words = said.trim().split(Regex("\\s+"))
-        val numbersOn = app.shilex.android.control.ControlService.instance?.numbers?.showing == true
-        val tail = (1..minOf(4, words.size)).map { words.takeLast(it).joinToString(" ") }.firstOrNull { t ->
-            when (NavRouter.match(t)) {
-                LocalCommand.ShowNumbers, LocalCommand.HideNumbers, LocalCommand.ShowGrid -> true
-                is LocalCommand.TapNumber -> numbersOn
-                else -> false
-            }
-        } ?: return
-        offDone = true
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Diag.i("tool: phone command in a Gemini chat, handing back to the phone")
-            app.shilex.android.assistant.VoiceSession.get(context).stop("phone command")
-            LocalTurn.get(context).takeOver(tail)
-        }
     }
 
     /** "Turn off Shilex" or "microphone off" said inside a Gemini chat works as it does on the phone. */

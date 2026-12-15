@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 class NavActions(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    /** [heardFrom]: when the user began this request (numbers shown later are stale). */
+    /** [heardFrom]: when the user began this request. */
     fun run(command: LocalCommand, heardFrom: Long): LocalResult {
         if (command == LocalCommand.HandsFreeOff) return handsFreeOff()
         if (command == LocalCommand.Help) return LocalResult(HELP)
@@ -33,26 +33,15 @@ class NavActions(private val context: Context) {
         )
         return when (command) {
             LocalCommand.Back -> global(control, AccessibilityService.GLOBAL_ACTION_BACK)
-            LocalCommand.Home -> global(control, AccessibilityService.GLOBAL_ACTION_HOME).also { control.numbers.hide() }
+            LocalCommand.Home -> global(control, AccessibilityService.GLOBAL_ACTION_HOME)
             is LocalCommand.Scroll -> if (control.scroll(command.down)) {
-                LocalResult("", followUp = control.numbers.showing)
+                LocalResult("")
             } else {
                 LocalResult("I can't scroll here.")
             }
-            LocalCommand.ShowNumbers -> LocalResult(control.numbers.show(gridWanted = false), followUp = control.numbers.showing)
-            LocalCommand.ShowGrid -> LocalResult(control.numbers.show(gridWanted = true), followUp = control.numbers.showing)
-            LocalCommand.HideNumbers -> {
-                control.numbers.hide()
-                LocalResult("Numbers hidden.")
-            }
-            is LocalCommand.TapNumber -> {
-                val picked = control.numbers.pick(command.number, heardFrom)
-                // After a tap the screen usually changes: keep listening so the next number needs no tap.
-                LocalResult(picked.reply, followUp = picked.askAgain || (picked.tapped && control.numbers.showing))
-            }
             is LocalCommand.TapLabel -> {
-                val picked = control.numbers.tapLabel(command.label)
-                LocalResult(picked.reply, followUp = picked.askAgain || (picked.tapped && control.numbers.showing))
+                val picked = control.taps.tapLabel(command.label)
+                LocalResult(picked.reply, followUp = picked.askAgain)
             }
             is LocalCommand.PlayVideo -> playVideo(control, command.query)
             LocalCommand.SkipAd -> skipAd(control)
@@ -63,14 +52,13 @@ class NavActions(private val context: Context) {
     private fun global(control: ControlService, action: Int): LocalResult {
         val decision = control.globalAction(action)
         return when (decision.verdict) {
-            ActionGate.Verdict.Allow -> LocalResult("", followUp = control.numbers.showing)
+            ActionGate.Verdict.Allow -> LocalResult("")
             else -> LocalResult(ActionGate.say(decision).ifEmpty { "That didn't work." })
         }
     }
 
-    /** This turn ends and the numbers go away. */
+    /** This turn ends. */
     private fun stopListening(): LocalResult {
-        ControlService.instance?.numbers?.hide()
         Diag.i("voice: stop listening by voice")
         return LocalResult("Okay, I've stopped. Tap the mic when you need me.")
     }
@@ -81,7 +69,6 @@ class NavActions(private val context: Context) {
      */
     private fun turnOff(): LocalResult {
         ControlSession.end("turned off by voice")
-        ControlService.instance?.numbers?.hide()
         app.shilex.android.assistant.VoiceSession.get(context).stop("turned off by voice")
         Diag.i("hands-free: turned off by voice")
         return LocalResult("${app.shilex.android.Branding.ASSISTANT_NAME} off.")
@@ -91,7 +78,6 @@ class NavActions(private val context: Context) {
     private fun handsFreeOff(): LocalResult {
         ControlSession.end("microphone off by voice")
         app.shilex.android.assistant.VoiceSession.get(context).stop("microphone off by voice")
-        ControlService.instance?.numbers?.hide()
         Diag.i("voice: microphone off by voice")
         return LocalResult("Microphone off. Tap the mic when you need me.")
     }
@@ -140,7 +126,7 @@ class NavActions(private val context: Context) {
 
     /**
      * Opens YouTube on [query] (or its home page), then taps the first video: a fixed script
-     * for the user's own request. If no video is found, the user can say "show numbers".
+     * for the user's own request. If no video is found, the user can tap one or say "tap" and its title.
      */
     private fun playVideo(control: ControlService, query: String): LocalResult {
         val intent = if (query.isEmpty()) {
@@ -168,7 +154,7 @@ class NavActions(private val context: Context) {
                 }
             }
             Diag.w("youtube: no video found")
-            LocalTurn.get(context).speak("I couldn't find a video to play. Say show numbers to pick one.")
+            LocalTurn.get(context).speak("I couldn't find a video to play. Tap one, or say tap and its title.")
         }
         return LocalResult(if (query.isEmpty()) "Opening YouTube." else "Playing $query on YouTube.")
     }
@@ -179,8 +165,8 @@ class NavActions(private val context: Context) {
         const val TRIES = 16
         const val STEP_MS = 600L
         const val SKIP_TRIES = 15 // about 9 s: YouTube offers Skip after 5 s
-        const val HELP = "You can say: open YouTube, show numbers, tap five, tap Subscribe, scroll down, go back, " +
-            "go home, hide numbers, cancel, or stop listening. In Hindi: numbers dikhao, paanch dabao, neeche scroll karo, wapas jao. " +
+        const val HELP = "You can say: open YouTube, tap Subscribe, scroll down, go back, " +
+            "go home, cancel, or stop listening. In Hindi: Subscribe dabao, neeche scroll karo, wapas jao. " +
             "Microphone off turns listening off completely."
     }
 }

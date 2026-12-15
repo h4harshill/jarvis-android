@@ -105,7 +105,7 @@ class LocalTurn private constructor(private val context: Context) {
     }
 
     /**
-     * A phone-only command said during a Gemini chat (show numbers, tap 5): the chat ends and the
+     * A phone-only command said during a Gemini chat (go back, tap Send): the chat ends and the
      * phone does it, then keeps listening for the next command as after a mic tap.
      */
     fun takeOver(text: String) {
@@ -227,13 +227,6 @@ class LocalTurn private constructor(private val context: Context) {
         val command = actions.pick(texts) ?: personal.alias(texts) ?: habits()?.lookup(texts)
         if (command == null) texts.firstOrNull()?.let(personal::missed)
         if (command == null) texts.firstOrNull()?.let(personal::missed)
-        // Numbers on screen: the user is navigating, so anything that isn't a phone command is a
-        // mishearing. Do nothing, keep listening and let them say it again (no Gemini guess).
-        if (command == null && ControlService.instance?.numbers?.showing == true) {
-            Diag.i("local: not a command while numbers are on, asking again")
-            reply(LocalResult("Sorry, I didn't catch that. Say it again, or say hide numbers to ask something else.", followUp = true))
-            return
-        }
         // A follow-up that isn't a phone command may be someone else talking or a TV: it is ignored,
         // never sent to Gemini, unless the user addresses Shilex ("Shilex, what's the weather?").
         if (command == null && !firstUtterance && texts.none { HindiWords.latin(it).trim().lowercase().matches(Regex("^(hey |hi |ok |okay |yeah |a )?shilex\\b.*")) }) {
@@ -253,12 +246,6 @@ class LocalTurn private constructor(private val context: Context) {
         }
         if (locked && !LockedUse.allows(command)) return unlockFirst()
         if (command in ENDS || command is LocalCommand.PlayVideo || command == LocalCommand.SkipAd || command == LocalCommand.Media(MediaKey.Play)) endAfterReply = true
-        // A number the recogniser isn't sure about ("3" or "13"?) is asked again, never guessed.
-        if (command is LocalCommand.TapNumber && LocalRouter.unsureNumber(texts)) {
-            Diag.i("local: number unclear, asking again")
-            reply(LocalResult("Sorry, which number? Please say it again.", followUp = true))
-            return
-        }
         readyAudio(command)
         val result = runCatching { actions.run(command, heardFrom) }.getOrElse {
             Diag.w("local: ${command.javaClass.simpleName} failed (${it.javaClass.simpleName})")

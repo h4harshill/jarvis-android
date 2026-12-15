@@ -11,20 +11,20 @@ import java.io.File
 /**
  * "Learn my routines" (opt-in): what Shilex may do for the user without being asked, and the
  * phrases the user taught it. Kept in one small file on the phone. Only structured facts are
- * stored: command kinds ("numbers"), app names ("youtube"), session numbers and times. Never
+ * stored: command kinds ("back"), app names ("youtube"), session numbers and times. Never
  * screen text, notifications, messages, contacts, typed or dictated text, audio or transcripts;
  * a phrase of the user's own is stored only after they confirmed it.
  *
  * A routine is offered after the same follow-up succeeded in at least [MIN_SESSIONS] separate
  * sessions and is the usual follow-up there ([USUAL]). Only reversible Shilex preferences can be
- * routines ([AUTO]: showing the numbers), and only after opening an app through Shilex.
+ * routines ([AUTO], empty for now), and only after opening an app through Shilex.
  */
 class Routines(private val file: File, private val clock: () -> Long = System::currentTimeMillis) {
     /** An approved routine: after Shilex opens [app], it does [action] (a [RoutineKeys] key). */
     data class Routine(val app: String, val action: String)
 
     private val contexts = mutableMapOf<String, MutableSet<Long>>() // "open:youtube" → sessions
-    private val pairs = mutableMapOf<String, MutableSet<Long>>() // "open:youtube>numbers" → sessions
+    private val pairs = mutableMapOf<String, MutableSet<Long>>() // "open:youtube>back" → sessions
     private val routines = mutableListOf<Routine>()
     private val declined = mutableSetOf<String>()
     private val askedAt = mutableMapOf<String, Long>()
@@ -161,7 +161,7 @@ class Routines(private val file: File, private val clock: () -> Long = System::c
         const val KEEP_SESSIONS = 20
         const val ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000L
         /** What a routine may do by itself: reversible Shilex preferences only. */
-        val AUTO = listOf("numbers")
+        val AUTO = emptyList<String>()
 
         @Volatile private var instance: Routines? = null
 
@@ -173,14 +173,11 @@ class Routines(private val file: File, private val clock: () -> Long = System::c
 
 /**
  * The commands a learned phrase or routine may stand for: navigation and simple, reversible phone
- * settings. Never taps (a number or label means the screen of the moment), never sending, calling,
+ * settings. Never taps (a button's name means the screen of the moment), never sending, calling,
  * paying, deleting, typing, turning the microphone off, or anything that approves a confirmation.
  */
 object RoutineKeys {
     fun key(command: LocalCommand): String? = when (command) {
-        LocalCommand.ShowNumbers -> "numbers"
-        LocalCommand.HideNumbers -> "hidenumbers"
-        LocalCommand.ShowGrid -> "grid"
         LocalCommand.Back -> "back"
         LocalCommand.Home -> "home"
         is LocalCommand.Scroll -> if (command.down) "scroll:down" else "scroll:up"
@@ -198,9 +195,6 @@ object RoutineKeys {
     }
 
     fun command(key: String): LocalCommand? = when {
-        key == "numbers" -> LocalCommand.ShowNumbers
-        key == "hidenumbers" -> LocalCommand.HideNumbers
-        key == "grid" -> LocalCommand.ShowGrid
         key == "back" -> LocalCommand.Back
         key == "home" -> LocalCommand.Home
         key == "scroll:down" -> LocalCommand.Scroll(true)
@@ -220,11 +214,8 @@ object RoutineKeys {
         else -> null
     }
 
-    /** "show the numbers", for read-backs. */
+    /** "go back", for read-backs. */
     fun describe(key: String): String = when {
-        key == "numbers" -> "show the numbers"
-        key == "hidenumbers" -> "hide the numbers"
-        key == "grid" -> "show the grid"
         key == "back" -> "go back"
         key == "home" -> "go to the home screen"
         key == "scroll:down" -> "scroll down"

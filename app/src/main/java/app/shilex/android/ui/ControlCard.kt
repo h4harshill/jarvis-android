@@ -67,7 +67,7 @@ fun ControlCard(modifier: Modifier = Modifier, showWhenOn: Boolean = false) {
             } else {
                 // Play build: the prominent disclosure for the Accessibility service, exactly what it does.
                 "${Branding.ASSISTANT_NAME} uses Android's Accessibility service so you can use your phone by voice: go back, go home, " +
-                    "scroll, and tap a button by saying its number. To number the buttons, it reads which buttons are " +
+                    "scroll, and tap a button by saying its name. To find that button, it reads which buttons are " +
                     "on the screen. This stays on this phone: it is never saved or sent anywhere, and Gemini never sees " +
                     "or uses your screen. It also presses Play after you ask for a song or video. Sending, calling, " +
                     "deleting and booking always wait for you to tap Allow. Payments, passwords and bank apps are never " +

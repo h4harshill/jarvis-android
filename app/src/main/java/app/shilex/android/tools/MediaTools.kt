@@ -69,7 +69,7 @@ object MediaTools {
                     return null
                 }
             }
-            return "${Branding.ASSISTANT_NAME} couldn't find a video; tell the user to tap one, or say show numbers."
+            return "${Branding.ASSISTANT_NAME} couldn't find a video; tell the user to tap one, or say tap and its title."
         }
 
         private const val OPEN_WAIT_MS = 8_000L

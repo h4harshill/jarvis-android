@@ -61,9 +61,7 @@ class Personal(private val context: Context, private val main: Handler, private 
      * Returns words to add to the reply.
      */
     fun after(command: LocalCommand, ok: Boolean): String? {
-        // "Show numbers" counts only if numbers really appeared (a refused or empty screen doesn't).
-        val worked = ok && (command != LocalCommand.ShowNumbers || app.shilex.android.control.ControlService.instance?.numbers?.showing == true)
-        if (!worked) return null.also { unmatched = null }
+        if (!ok) return null.also { unmatched = null }
         val prior = previous
         previous = command
         if (command is LocalCommand.OpenApp && settings.routinesOn) book.after(command.name)?.let(::runRoutine)
@@ -75,14 +73,6 @@ class Personal(private val context: Context, private val main: Handler, private 
             if (SystemClock.elapsedRealtime() - at < CORRECTION_MS && RoutineKeys.key(command) != null && text.split(" ").size <= 6) {
                 question = Question.Phrase(text, command)
                 return "Should I remember that \"$text\" means ${RoutineKeys.describe(RoutineKeys.key(command)!!)}?"
-            }
-        }
-        if (prior is LocalCommand.OpenApp && command == LocalCommand.ShowNumbers) {
-            book.suggestion(prior.name)?.let { routine ->
-                book.asked(routine)
-                question = Question.Routine(routine)
-                return "You often ask for numbers after opening ${prior.name.replaceFirstChar(Char::uppercase)}. " +
-                    "Show them automatically next time? Say yes, no, or don't ask again."
             }
         }
         return null
@@ -129,7 +119,7 @@ class Personal(private val context: Context, private val main: Handler, private 
             question = Question.Phrase(ask.phrase, ask.command)
             "When you say \"${ask.phrase}\", I'll ${RoutineKeys.describe(RoutineKeys.key(ask.command)!!)}. Is that right?"
         }
-        RoutineTalk.Ask.TeachRefused -> "I can only learn phrases for things like show numbers, go back or the flashlight, never for sending, calling, paying or tapping."
+        RoutineTalk.Ask.TeachRefused -> "I can only learn phrases for things like go back, scroll down or the flashlight, never for sending, calling, paying or tapping."
     }
 
     private fun describe(): String {
