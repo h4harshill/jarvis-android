@@ -6,8 +6,12 @@ A voice assistant for your Android phone that talks in **English, Hindi and Hing
 apps for you, and **asks before anything risky**. It runs on Google Gemini with **your own free
 API key**: no account, no subscription, no other AI app needed.
 
-> **Download:** the latest signed APK is on the [Releases](../../releases) page.
+> **Download:** the latest signed APK is on the [Releases](../../releases/latest) page.
 > Install steps: [INSTALL.md](INSTALL.md).
+>
+> **Why does the download still say JARVIS?** The latest release, 0.2.2, came out before the
+> rename. It is the same app. The code here is 0.2.3, which is not released yet, so a few
+> things below (the new name, opening with the power button) are not in the 0.2.2 APK.
 
 ## What it can do
 
@@ -40,6 +44,11 @@ API key**: no account, no subscription, no other AI app needed.
 
 See [PRIVACY.md](PRIVACY.md) for exactly what leaves the phone.
 
+## Ads
+
+The app is free and shows occasional Google AdMob ads. They never appear while it is listening
+or over other apps. Details are in [PRIVACY.md](PRIVACY.md).
+
 ## What you need
 
 - Android 10 or newer (Android 11+ for "tap by sight").
@@ -49,16 +58,21 @@ See [PRIVACY.md](PRIVACY.md) for exactly what leaves the phone.
 
 ## Build it yourself
 
-Requirements: JDK 17 and the Android SDK (platform 35, NDK 27.0.12077973, CMake 3.22.1).
+Requirements: JDK 17 and the Android SDK (platform 36, NDK 27.0.12077973, CMake 3.22.1).
 
 ```bash
-./gradlew :app:testDebugUnitTest   # unit tests
-./gradlew :app:assembleDebug       # debug APK in app/build/outputs/apk/debug/
+./gradlew :app:testGithubDebugUnitTest   # unit tests
+./gradlew :app:assembleGithubDebug       # debug APK in app/build/outputs/apk/github/debug/
 ```
 
 The first build downloads the offline speech model (Vosk, Apache-2.0) and checks it against a
 pinned SHA-256. Release builds are signed with a key passed in through the `SHILEX_KEYSTORE`
 and `SHILEX_KEYSTORE_PASSWORD` environment variables; without them the release APK is unsigned.
+
+## Help and bugs
+
+- Found a bug or have an idea? [Open an issue](../../issues/new/choose).
+- Found a security problem? Don't open an issue: see [SECURITY.md](SECURITY.md).
 
 ## Licence
 

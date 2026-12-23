@@ -2,8 +2,9 @@
 
 Shilex isn't on the Play Store, so it's installed from the APK file.
 
-1. **Download** `Shilex-<version>-Android.apk` from the [Releases](../../releases) page,
-   on your phone.
+1. **Download** the APK from the [latest release](../../releases/latest) on your phone. The current
+   one is `JARVIS-0.2.2-Android.apk`, from before the rename; in it the app is called JARVIS.
+   From 0.2.3 on, the file is `Shilex-<version>-Android.apk`.
 2. *(Optional, recommended)* **Check the file.** The release notes list its SHA-256; it must
    match. Every release is signed with the same key, whose SHA-256 fingerprint is
    `01:4C:15:BC:4A:2C:E2:05:FC:F0:35:35:BB:08:70:8D:78:BA:89:E4:C6:1B:FD:16:E5:83:F2:A0:7A:F2:5C:3B`.
